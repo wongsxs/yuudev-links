@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YuuDev | Tautan Resmi</title>
+  <meta name="description" content="Halaman tautan resmi YuuDev: Lynk.id, YouTube, TikTok, GitHub, Shutterstock, Instagram, dan Facebook.">
+  <meta name="theme-color" content="#5B87D1">
+  <meta property="og:title" content="YuuDev | Tautan Resmi">
+  <meta property="og:description" content="Kumpulan kode, produk digital, video, dan karya visual yang saya bangun.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%231452B8'/%3E%3Crect x='2' y='4' width='2' height='4' fill='%23FFF'/%3E%3Crect x='6' y='4' width='2' height='4' fill='%23FFF'/%3E%3Crect x='4' y='8' width='2' height='4' fill='%23FFF'/%3E%3Crect x='9' y='4' width='2' height='8' fill='%23FFF'/%3E%3Crect x='11' y='4' width='2' height='2' fill='%23FFF'/%3E%3Crect x='11' y='10' width='2' height='2' fill='%23FFF'/%3E%3Crect x='13' y='6' width='1' height='4' fill='%23FFF'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Langsung ke daftar tautan</a>
+
+  <header class="menubar" role="banner">
+    <div class="apple-rainbow-bar" aria-hidden="true"></div>
+    <div class="menubar-inner">
+      <div class="menubar-brand">
+        <span class="pixel-apple-mark" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges">
+            <rect x="8" y="1" width="2" height="2" fill="#61BB46" />
+            <rect x="7" y="3" width="2" height="1" fill="#61BB46" />
+            <rect x="4" y="4" width="3" height="2" fill="#61BB46" />
+            <rect x="9" y="4" width="3" height="2" fill="#61BB46" />
+            <rect x="3" y="6" width="10" height="2" fill="#FDB827" />
+            <rect x="3" y="8" width="10" height="2" fill="#F5821F" />
+            <rect x="4" y="10" width="8" height="2" fill="#E03A3E" />
+            <rect x="4" y="12" width="8" height="1" fill="#963D97" />
+            <rect x="5" y="13" width="2" height="2" fill="#009DDC" />
+            <rect x="9" y="13" width="2" height="2" fill="#009DDC" />
+          </svg>
+        </span>
+        <span class="menubar-title">YuuDev</span>
+      </div>
+
+      <nav class="menubar-actions" aria-label="Aksi cepat">
+        <button type="button" id="copy-page-btn" class="menubar-btn">
+          Salin Link
+        </button>
+        <button type="button" id="theme-toggle-btn" class="menubar-btn" aria-pressed="false">
+          Mode Gelap
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="desktop-stage">
+    <section class="mac-window profile-window" aria-labelledby="profile-name">
+      <div class="window-titlebar" aria-hidden="true">
+        <span class="window-box"></span>
+        <span class="window-stripes"></span>
+        <span class="window-label">YUUDEV.SYS</span>
+        <span class="window-stripes"></span>
+      </div>
+
+      <div class="profile-body">
+        <div id="avatar-slot" class="avatar-frame" aria-hidden="true">
+          <span class="avatar-initials">YD</span>
+        </div>
+
+        <div class="profile-copy">
+          <h1 id="profile-name" class="profile-name">YuuDev</h1>
+          <p id="profile-handle" class="profile-handle">@yuudev</p>
+          <p id="profile-bio" class="profile-bio">
+            Semua tautan resmi YuuDev dalam satu halaman. Pilih platform yang ingin Anda kunjungi.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="links-shell" aria-label="Daftar tautan">
+      <div id="state-loading" class="mac-window state-panel" role="status" aria-live="polite">
+        <div class="window-titlebar" aria-hidden="true">
+          <span class="window-box"></span>
+          <span class="window-stripes"></span>
+          <span class="window-label">MEMUAT</span>
+          <span class="window-stripes"></span>
+        </div>
+        <div class="state-content">
+          <p class="state-title">Memuat daftar tautan...</p>
+          <p class="state-desc">Membaca konfigurasi dari config.js.</p>
+        </div>
+      </div>
+
+      <div id="state-error" class="mac-window state-panel" role="alert" hidden>
+        <div class="window-titlebar" aria-hidden="true">
+          <span class="window-box"></span>
+          <span class="window-stripes"></span>
+          <span class="window-label">GALAT</span>
+          <span class="window-stripes"></span>
+        </div>
+        <div class="state-content">
+          <p class="state-title">Gagal memuat konfigurasi tautan.</p>
+          <p class="state-desc">Pastikan file config.js tersedia dan formatnya valid.</p>
+          <button type="button" id="retry-btn" class="pixel-btn pixel-btn-primary">Muat Ulang</button>
+        </div>
+      </div>
+
+      <div id="state-empty" class="mac-window state-panel" hidden>
+        <div class="window-titlebar" aria-hidden="true">
+          <span class="window-box"></span>
+          <span class="window-stripes"></span>
+          <span class="window-label">KOSONG</span>
+          <span class="window-stripes"></span>
+        </div>
+        <div class="state-content">
+          <p class="state-title">Belum ada tautan yang ditambahkan.</p>
+          <p class="state-desc">Tambahkan minimal satu URL platform di file config.js.</p>
+          <button type="button" id="empty-guide-btn" class="pixel-btn pixel-btn-primary">Lihat Cara Isi Link</button>
+        </div>
+      </div>
+
+      <div id="links-content" class="links-content" hidden>
+        <div id="featured-slot" class="section-block"></div>
+        <div id="video-slot" class="section-block"></div>
+        <div id="directory-slot" class="section-block"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <p class="footer-copy">YuuDev. Kumpulan tautan dan karya resmi.</p>
+    </div>
+  </footer>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="setup-dialog" class="mac-dialog" aria-labelledby="dialog-title">
+    <div class="window-titlebar">
+      <button type="button" id="dialog-close-box" class="window-box window-close-btn" aria-label="Tutup jendela"><span class="close-x" aria-hidden="true"></span></button>
+      <span class="window-stripes" aria-hidden="true"></span>
+      <span class="window-label">KONFIGURASI</span>
+      <span class="window-stripes" aria-hidden="true"></span>
+    </div>
+    <div class="dialog-body">
+      <h2 id="dialog-title" class="dialog-heading">Isi URL di config.js</h2>
+      <p id="dialog-message" class="dialog-text">
+        Buka file <code>config.js</code>, lalu isi kolom <code>url</code> untuk masing-masing platform sebelum deploy ke Vercel.
+      </p>
+      <div class="dialog-code-box">
+        <code id="dialog-snippet">url: "https://lynk.id/yuudev"</code>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="dialog-ok-btn" class="pixel-btn pixel-btn-primary">Mengerti</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="./config.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
