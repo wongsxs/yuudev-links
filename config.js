@@ -17,9 +17,9 @@ window.YUUDEV_CONFIG = {
       group: "featured",
       platform: "Lynk.id",
       title: "Produk & Katalog Lynk.id",
-      description: "tipsmaster.lynk.id | Kumpulan produk digital, template, dan resource pilihan.",
+      description: "lynk.id/tipsmaster | Kumpulan produk digital, template, dan resource pilihan.",
       ctaLabel: "Buka Lynk.id",
-      url: "https://tipsmaster.lynk.id"
+      url: "https://lynk.id/tipsmaster"
     },
     {
       id: "youtube",
