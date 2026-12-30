@@ -56,6 +56,15 @@
       <rect x="8" y="12" width="6" height="2" fill="currentColor"/>
       <rect x="12" y="8" width="2" height="4" fill="currentColor"/>
       <rect x="6" y="6" width="4" height="4" fill="currentColor"/>
+    </svg>`,
+    saweria: `<svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="3" y="6" width="8" height="6" fill="currentColor"/>
+      <rect x="4" y="12" width="6" height="2" fill="currentColor"/>
+      <rect x="11" y="7" width="3" height="2" fill="currentColor"/>
+      <rect x="13" y="8" width="1" height="2" fill="currentColor"/>
+      <rect x="11" y="10" width="2" height="1" fill="currentColor"/>
+      <rect x="5" y="2" width="1" height="3" fill="currentColor"/>
+      <rect x="8" y="2" width="1" height="3" fill="currentColor"/>
     </svg>`
   };
 
@@ -70,6 +79,7 @@
     stateError: document.getElementById("state-error"),
     stateEmpty: document.getElementById("state-empty"),
     linksContent: document.getElementById("links-content"),
+    guidesSlot: document.getElementById("guides-slot"),
     featuredSlot: document.getElementById("featured-slot"),
     videoSlot: document.getElementById("video-slot"),
     directorySlot: document.getElementById("directory-slot"),
@@ -242,66 +252,73 @@
     els.featuredSlot.innerHTML = "";
     if (!items.length) return;
 
-    const item = items[0];
-    const hasUrl = isValidUrl(item.url);
-
     const heading = document.createElement("h2");
     heading.className = "section-heading";
     heading.textContent = "TAUTAN UTAMA";
     els.featuredSlot.appendChild(heading);
 
-    const win = document.createElement("article");
-    win.className = "mac-window featured-window";
-    win.innerHTML = `
-      <div class="window-titlebar" aria-hidden="true">
-        <span class="window-box"></span>
-        <span class="window-stripes"></span>
-        <span class="window-label">${item.platform.toUpperCase()}</span>
-        <span class="window-stripes"></span>
-      </div>
-    `;
+    const stack = document.createElement("div");
+    stack.className = "featured-stack";
 
-    const body = document.createElement("div");
-    body.className = "featured-body";
+    items.forEach((item) => {
+      const hasUrl = isValidUrl(item.url);
+      const isSaweria = item.id === "saweria";
 
-    const top = document.createElement("div");
-    top.className = "featured-top";
-    top.innerHTML = `
-      <div class="pixel-icon-box icon-${item.id}">${PIXEL_ICONS[item.id] || PIXEL_ICONS.lynk}</div>
-      <div class="featured-meta">
-        <h3 class="featured-title">${item.title}</h3>
-        <p class="featured-desc">${item.description}</p>
-      </div>
-    `;
+      const win = document.createElement("article");
+      win.className = `mac-window featured-window ${isSaweria ? "featured-saweria" : ""}`;
+      win.innerHTML = `
+        <div class="window-titlebar" aria-hidden="true">
+          <span class="window-box"></span>
+          <span class="window-stripes"></span>
+          <span class="window-label">${item.platform.toUpperCase()}</span>
+          <span class="window-stripes"></span>
+        </div>
+      `;
 
-    const footer = document.createElement("div");
-    footer.className = "featured-footer";
+      const body = document.createElement("div");
+      body.className = "featured-body";
 
-    if (hasUrl) {
-      const link = document.createElement("a");
-      link.className = "pixel-btn pixel-btn-featured";
-      link.href = item.url.trim();
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = item.ctaLabel || `Buka ${item.platform}`;
-      footer.appendChild(link);
-    } else {
-      const tag = document.createElement("span");
-      tag.className = "status-tag";
-      tag.textContent = "Link belum diisi";
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "pixel-btn pixel-btn-featured";
-      btn.textContent = `Atur ${item.platform}`;
-      btn.addEventListener("click", () => openSetupDialog(item));
-      footer.appendChild(tag);
-      footer.appendChild(btn);
-    }
+      const top = document.createElement("div");
+      top.className = "featured-top";
+      top.innerHTML = `
+        <div class="pixel-icon-box icon-${item.id}">${PIXEL_ICONS[item.id] || PIXEL_ICONS.lynk}</div>
+        <div class="featured-meta">
+          <h3 class="featured-title">${item.title}</h3>
+          <p class="featured-desc">${item.description}</p>
+        </div>
+      `;
 
-    body.appendChild(top);
-    body.appendChild(footer);
-    win.appendChild(body);
-    els.featuredSlot.appendChild(win);
+      const footer = document.createElement("div");
+      footer.className = "featured-footer";
+
+      if (hasUrl) {
+        const link = document.createElement("a");
+        link.className = `pixel-btn ${isSaweria ? "pixel-btn-saweria" : "pixel-btn-featured"}`;
+        link.href = item.url.trim();
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = item.ctaLabel || `Buka ${item.platform}`;
+        footer.appendChild(link);
+      } else {
+        const tag = document.createElement("span");
+        tag.className = "status-tag";
+        tag.textContent = "Link belum diisi";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pixel-btn ${isSaweria ? "pixel-btn-saweria" : "pixel-btn-featured"}`;
+        btn.textContent = `Atur ${item.platform}`;
+        btn.addEventListener("click", () => openSetupDialog(item));
+        footer.appendChild(tag);
+        footer.appendChild(btn);
+      }
+
+      body.appendChild(top);
+      body.appendChild(footer);
+      win.appendChild(body);
+      stack.appendChild(win);
+    });
+
+    els.featuredSlot.appendChild(stack);
   }
 
   function renderVideoGrid(items) {
@@ -438,10 +455,187 @@
     const video = cfg.links.filter((l) => l.group === "video");
     const directory = cfg.links.filter((l) => l.group !== "featured" && l.group !== "video");
 
+    renderGuides(Array.isArray(cfg.reelsGuides) ? cfg.reelsGuides : []);
     renderFeatured(featured);
     renderVideoGrid(video);
     renderDirectory(directory);
     els.linksContent.hidden = false;
+  }
+
+  function copySnippet(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast(`${label} disalin ke clipboard.`),
+        () => fallbackCopy(text, label)
+      );
+    } else {
+      fallbackCopy(text, label);
+    }
+  }
+
+  function fallbackCopy(text, label) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast(`${label} disalin ke clipboard.`);
+    } catch (_) {
+      showToast("Gagal menyalin otomatis. Silakan salin manual.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function renderGuides(guides) {
+    if (!els.guidesSlot) return;
+    els.guidesSlot.innerHTML = "";
+    if (!guides.length) return;
+
+    const heading = document.createElement("h2");
+    heading.className = "section-heading";
+    heading.textContent = "PANDUAN & COMMAND REELS";
+    els.guidesSlot.appendChild(heading);
+
+    const win = document.createElement("div");
+    win.className = "mac-window guides-window";
+    win.innerHTML = `
+      <div class="window-titlebar guides-titlebar" aria-hidden="true">
+        <span class="window-box"></span>
+        <span class="window-stripes"></span>
+        <span class="window-label">ARSIP REELS #23 - #28</span>
+        <span class="window-stripes"></span>
+      </div>
+    `;
+
+    const searchWrap = document.createElement("div");
+    searchWrap.className = "guide-search-wrap";
+
+    const searchLabel = document.createElement("label");
+    searchLabel.className = "sr-only";
+    searchLabel.setAttribute("for", "guide-search-input");
+    searchLabel.textContent = "Cari panduan atau kata kunci Reels";
+
+    const searchInput = document.createElement("input");
+    searchInput.id = "guide-search-input";
+    searchInput.type = "search";
+    searchInput.className = "guide-search-input";
+    searchInput.placeholder = "Cari topik / keyword (misal: PDF, Ollama, Server, Vercel)...";
+    searchInput.autocomplete = "off";
+
+    searchWrap.appendChild(searchLabel);
+    searchWrap.appendChild(searchInput);
+    win.appendChild(searchWrap);
+
+    const list = document.createElement("div");
+    list.className = "guide-list";
+
+    const emptyMsg = document.createElement("p");
+    emptyMsg.className = "guide-empty";
+    emptyMsg.textContent = "Panduan tidak ditemukan. Coba kata kunci lain (PDF, Ollama, Vercel, Server).";
+    emptyMsg.hidden = true;
+
+    const guideNodes = guides.map((g, idx) => {
+      const details = document.createElement("details");
+      details.className = "guide-item";
+      if (idx === 0) {
+        details.open = true;
+      }
+
+      const summary = document.createElement("summary");
+      summary.className = "guide-summary";
+      summary.innerHTML = `
+        <span class="guide-summary-main">
+          <span class="guide-code">${g.code}</span>
+          <span class="guide-title-wrap">
+            <span class="guide-title">${g.title}</span>
+            <span class="guide-keyword">Kata kunci: ${g.keyword}</span>
+          </span>
+        </span>
+        <span class="guide-chevron" aria-hidden="true"></span>
+      `;
+      details.appendChild(summary);
+
+      const body = document.createElement("div");
+      body.className = "guide-body";
+
+      if (g.summary) {
+        const p = document.createElement("p");
+        p.className = "guide-desc";
+        p.textContent = g.summary;
+        body.appendChild(p);
+      }
+
+      if (Array.isArray(g.steps) && g.steps.length) {
+        const ol = document.createElement("ol");
+        ol.className = "guide-steps";
+        g.steps.forEach((stepText) => {
+          const li = document.createElement("li");
+          li.textContent = stepText;
+          ol.appendChild(li);
+        });
+        body.appendChild(ol);
+      }
+
+      if (g.copyText) {
+        const pre = document.createElement("pre");
+        pre.className = "guide-code-block";
+        const code = document.createElement("code");
+        code.textContent = g.copyText;
+        pre.appendChild(code);
+        body.appendChild(pre);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "guide-actions";
+
+      if (g.copyText) {
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "pixel-btn pixel-btn-featured";
+        copyBtn.textContent = g.copyLabel || "Salin Command";
+        copyBtn.addEventListener("click", () => copySnippet(g.copyText, g.copyLabel || "Teks"));
+        actions.appendChild(copyBtn);
+      }
+
+      if (isValidUrl(g.externalUrl)) {
+        const extLink = document.createElement("a");
+        extLink.className = "pixel-btn guide-link-btn";
+        extLink.href = g.externalUrl.trim();
+        extLink.target = "_blank";
+        extLink.rel = "noopener noreferrer";
+        extLink.textContent = g.externalLabel || "Buka Link";
+        actions.appendChild(extLink);
+      }
+
+      if (actions.childElementCount > 0) {
+        body.appendChild(actions);
+      }
+
+      details.appendChild(body);
+      list.appendChild(details);
+
+      const searchBlob = `${g.code} ${g.keyword} ${g.title} ${g.summary || ""} ${(g.steps || []).join(" ")}`.toLowerCase();
+      return { details, searchBlob };
+    });
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+      guideNodes.forEach(({ details, searchBlob }) => {
+        const matched = !q || searchBlob.includes(q);
+        details.hidden = !matched;
+        if (matched) visibleCount++;
+      });
+      emptyMsg.hidden = visibleCount > 0;
+    });
+
+    win.appendChild(list);
+    win.appendChild(emptyMsg);
+    els.guidesSlot.appendChild(win);
   }
 
   initTheme();
