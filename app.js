@@ -95,76 +95,11 @@
     dialogOkBtn: document.getElementById("dialog-ok-btn")
   };
 
-  let toastTimer = null;
-
-  function showToast(text) {
-    els.toastRegion.innerHTML = "";
-    const box = document.createElement("div");
-    box.className = "toast-box";
-    box.textContent = text;
-    els.toastRegion.appendChild(box);
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      els.toastRegion.innerHTML = "";
-    }, 2600);
-  }
-
-  function applyTheme(theme) {
-    const resolved = theme === "dark" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", resolved);
-    els.themeBtn.setAttribute("aria-pressed", String(resolved === "dark"));
-    els.themeBtn.textContent = resolved === "dark" ? "Mode Terang" : "Mode Gelap";
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute("content", resolved === "dark" ? "#111827" : "#5B87D1");
-    }
-    try {
-      localStorage.setItem("yuudev-theme", resolved);
-    } catch (_) {
-      // Ignore storage failures in restricted browsing contexts.
-    }
-  }
-
-  function initTheme() {
-    let saved = null;
-    try {
-      saved = localStorage.getItem("yuudev-theme");
-    } catch (_) {
-      saved = null;
-    }
-    if (saved === "dark" || saved === "light") {
-      applyTheme(saved);
-    } else {
-      applyTheme("light");
-    }
-
-    els.themeBtn.addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme");
-      applyTheme(current === "dark" ? "light" : "dark");
-    });
-  }
+  const ui = window.YUUDEV_UI;
 
   function initCopyButton() {
-    els.copyBtn.addEventListener("click", async () => {
-      const url = window.location.href;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(url);
-        } else {
-          const temp = document.createElement("textarea");
-          temp.value = url;
-          temp.setAttribute("readonly", "");
-          temp.style.position = "absolute";
-          temp.style.left = "-9999px";
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand("copy");
-          document.body.removeChild(temp);
-        }
-        showToast("Link halaman disalin.");
-      } catch (_) {
-        showToast("Gagal menyalin otomatis. Salin dari bilah alamat.");
-      }
+    els.copyBtn.addEventListener("click", () => {
+      ui.copyText(window.location.href, "Link halaman disalin.");
     });
   }
 
@@ -463,31 +398,7 @@
   }
 
   function copySnippet(text, label) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(
-        () => showToast(`${label} disalin ke clipboard.`),
-        () => fallbackCopy(text, label)
-      );
-    } else {
-      fallbackCopy(text, label);
-    }
-  }
-
-  function fallbackCopy(text, label) {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand("copy");
-      showToast(`${label} disalin ke clipboard.`);
-    } catch (_) {
-      showToast("Gagal menyalin otomatis. Silakan salin manual.");
-    }
-    document.body.removeChild(ta);
+    ui.copyText(text, `${label} disalin ke clipboard.`);
   }
 
   function renderGuides(guides) {
@@ -656,7 +567,7 @@
     els.guidesSlot.appendChild(win);
   }
 
-  initTheme();
+  ui.initTheme();
   initCopyButton();
   initDialog();
   els.retryBtn.addEventListener("click", () => window.location.reload());

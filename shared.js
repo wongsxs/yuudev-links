@@ -53,7 +53,7 @@
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute("content", resolved === "dark" ? "#111827" : "#5B87D1");
+      metaTheme.setAttribute("content", resolved === "dark" ? "#04110C" : "#DCEFE5");
     }
     try {
       localStorage.setItem("yuudev-theme", resolved);
@@ -69,7 +69,7 @@
     } catch (_) {
       saved = null;
     }
-    applyTheme(saved === "dark" || saved === "light" ? saved : "light");
+    applyTheme(saved === "dark" || saved === "light" ? saved : "dark");
 
     const themeBtn = document.getElementById("theme-toggle-btn");
     if (themeBtn) {

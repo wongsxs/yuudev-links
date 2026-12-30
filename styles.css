@@ -1,30 +1,31 @@
 :root {
-  --bg-desktop: #5B87D1;
+  --bg-desktop: #DCEFE5;
+  --bg-grid: rgba(6, 95, 70, 0.08);
   --bg-surface: #FFFFFF;
-  --bg-surface-alt: #F3F5FA;
+  --bg-surface-alt: #F1F8F4;
   --bg-menubar: #FFFFFF;
   --ink-primary: #141414;
-  --ink-secondary: #3E434D;
+  --ink-secondary: #2F483E;
   --border-ink: #141414;
-  --border-subtle: #C9D0DE;
+  --border-subtle: #B6D7C7;
   --shadow-pixel: #141414;
-  --accent: #1452B8;
-  --accent-hover: #0E3E8C;
+  --accent: #065F46;
+  --accent-hover: #044E3A;
   --accent-ink: #FFFFFF;
-  --focus-ring: #FFCC33;
+  --focus-ring: #FFD152;
   --stripe-color: #141414;
   --section-tag-bg: #141414;
-  --section-tag-ink: #FFFFFF;
-  --bar-profile-bg: #FFCC33;
+  --section-tag-ink: #FFD152;
+  --bar-profile-bg: #FFD152;
   --bar-profile-ink: #141414;
-  --bar-featured-bg: #166D36;
+  --bar-featured-bg: #065F46;
   --bar-featured-ink: #FFFFFF;
-  --bar-directory-bg: #1452B8;
+  --bar-directory-bg: #0D5C3E;
   --bar-directory-ink: #FFFFFF;
-  --cta-featured-bg: #166D36;
-  --cta-featured-hover: #0F5228;
+  --cta-featured-bg: #065F46;
+  --cta-featured-hover: #044E3A;
   --cta-featured-ink: #FFFFFF;
-  --tile-lynk-bg: #166D36;
+  --tile-lynk-bg: #065F46;
   --tile-lynk-ink: #FFFFFF;
   --tile-youtube-bg: #C92020;
   --tile-youtube-ink: #FFFFFF;
@@ -47,38 +48,39 @@
 }
 
 [data-theme="dark"] {
-  --bg-desktop: #111827;
-  --bg-surface: #1B2230;
-  --bg-surface-alt: #242E40;
-  --bg-menubar: #1B2230;
-  --ink-primary: #F5F7FA;
-  --ink-secondary: #C2CAD6;
-  --border-ink: #94A3B8;
-  --border-subtle: #3B475C;
+  --bg-desktop: #04110C;
+  --bg-grid: rgba(52, 211, 153, 0.08);
+  --bg-surface: #0A1D16;
+  --bg-surface-alt: #112B22;
+  --bg-menubar: #081711;
+  --ink-primary: #F0FDF4;
+  --ink-secondary: #C6EBD9;
+  --border-ink: #34D399;
+  --border-subtle: #1D4D3B;
   --shadow-pixel: #000000;
-  --accent: #6EB0FF;
-  --accent-hover: #90C3FF;
-  --accent-ink: #111827;
-  --focus-ring: #FFCC33;
-  --stripe-color: #94A3B8;
-  --section-tag-bg: #FFCC33;
-  --section-tag-ink: #141414;
-  --bar-profile-bg: #FFCC33;
-  --bar-profile-ink: #141414;
-  --bar-featured-bg: #166D36;
-  --bar-featured-ink: #FFFFFF;
-  --bar-directory-bg: #1452B8;
-  --bar-directory-ink: #FFFFFF;
-  --cta-featured-bg: #62DE92;
-  --cta-featured-hover: #82EAAA;
-  --cta-featured-ink: #111827;
-  --tile-lynk-bg: #166D36;
-  --tile-lynk-ink: #FFFFFF;
+  --accent: #34D399;
+  --accent-hover: #6EE7B7;
+  --accent-ink: #04110C;
+  --focus-ring: #FFD152;
+  --stripe-color: #34D399;
+  --section-tag-bg: #FFD152;
+  --section-tag-ink: #04110C;
+  --bar-profile-bg: #FFD152;
+  --bar-profile-ink: #04110C;
+  --bar-featured-bg: #0D5C3E;
+  --bar-featured-ink: #F0FDF4;
+  --bar-directory-bg: #0D5C3E;
+  --bar-directory-ink: #F0FDF4;
+  --cta-featured-bg: #34D399;
+  --cta-featured-hover: #6EE7B7;
+  --cta-featured-ink: #04110C;
+  --tile-lynk-bg: #10B981;
+  --tile-lynk-ink: #04110C;
   --tile-youtube-bg: #C92020;
   --tile-youtube-ink: #FFFFFF;
   --tile-tiktok-bg: #0B6E6E;
   --tile-tiktok-ink: #FFFFFF;
-  --tile-github-bg: #334155;
+  --tile-github-bg: #1E293B;
   --tile-github-ink: #FFFFFF;
   --tile-instagram-bg: #B8145A;
   --tile-instagram-ink: #FFFFFF;
@@ -88,7 +90,7 @@
   --action-tiktok: #6CE5DE;
   --action-instagram: #FF88BE;
   --action-facebook: #7CB9FF;
-  --action-github: #F5F7FA;
+  --action-github: #F0FDF4;
   --action-shutterstock: #FF8A8A;
 }
 
@@ -109,6 +111,10 @@ body {
   display: flex;
   flex-direction: column;
   background-color: var(--bg-desktop);
+  background-image:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
   color: var(--ink-primary);
   font-family: var(--font-body);
   font-size: 1rem;
@@ -168,18 +174,16 @@ button:disabled,
   width: 100%;
   background: linear-gradient(
     to right,
-    #61BB46 0%, #61BB46 16.66%,
-    #FDB827 16.66%, #FDB827 33.33%,
-    #F5821F 33.33%, #F5821F 50%,
-    #E03A3E 50%, #E03A3E 66.66%,
-    #963D97 66.66%, #963D97 83.33%,
-    #009DDC 83.33%, #009DDC 100%
+    #065F46 0%, #065F46 25%,
+    #10B981 25%, #10B981 50%,
+    #34D399 50%, #34D399 75%,
+    #FFD152 75%, #FFD152 100%
   );
   border-bottom: 1px solid var(--border-ink);
 }
 
 .menubar-inner {
-  max-width: 720px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 6px 14px;
   display: flex;
@@ -241,7 +245,7 @@ button:disabled,
 .desktop-stage {
   flex: 1;
   width: 100%;
-  max-width: 720px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 20px 14px 36px;
   display: flex;
@@ -333,6 +337,9 @@ button:disabled,
   font-weight: 700;
   color: var(--ink-primary);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 /* Profile Window */
@@ -685,6 +692,7 @@ button:disabled,
   margin: 4px 0 0;
   font-size: 0.9375rem;
   color: var(--ink-secondary);
+  overflow-wrap: anywhere;
 }
 
 .featured-footer {
@@ -828,6 +836,7 @@ button:disabled,
   font-size: 0.875rem;
   color: var(--ink-secondary);
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 
 .row-action-label {
@@ -871,7 +880,7 @@ button:disabled,
 }
 
 .footer-inner {
-  max-width: 720px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 12px 14px;
   display: flex;
@@ -968,8 +977,8 @@ button:disabled,
   justify-content: flex-end;
 }
 
-/* Ultra-narrow phone polish (320px-359px) */
-@media (max-width: 359px) {
+/* Ultra-narrow phone polish (320px-419px) */
+@media (max-width: 419px) {
   .menubar-inner {
     padding: 6px 10px;
   }
@@ -980,14 +989,31 @@ button:disabled,
   }
 
   .desktop-stage {
-    padding: 16px 10px 32px;
+    padding: 14px 10px 30px;
+    gap: 16px;
+  }
+
+  .guide-summary {
+    padding: 10px 12px;
+  }
+
+  .guide-body,
+  .guide-page-body {
+    padding: 14px 12px 16px;
+  }
+
+  .guide-actions > .pixel-btn,
+  .guide-pager > .pixel-btn,
+  .featured-footer > .pixel-btn {
+    flex: 1 1 100%;
+    text-align: center;
   }
 }
 
-/* Tablet breakpoint: content-driven reflow where 2-up video grid and horizontal profile fit comfortably */
+/* Phablet / Tablet (560px-959px): 2-up cards for Featured & Video grids */
 @media (min-width: 560px) {
   .desktop-stage {
-    padding: 28px 20px 44px;
+    padding: 26px 20px 44px;
     gap: 24px;
   }
 
@@ -1003,12 +1029,25 @@ button:disabled,
     height: 88px;
   }
 
-  .video-grid {
+  .featured-stack {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .featured-window {
+    display: flex;
+    flex-direction: column;
   }
 
   .featured-body {
-    padding: 20px 22px;
+    flex: 1;
+    justify-content: space-between;
+    padding: 20px 20px;
+  }
+
+  .video-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .directory-row {
@@ -1016,10 +1055,52 @@ button:disabled,
   }
 }
 
-/* Desktop breakpoint: wider breathing room while keeping link-in-bio column crisp and scannable */
-@media (min-width: 900px) {
+/* Desktop / Laptop (960px+): 2-column Bento workspace on home + wider reading comfort */
+@media (min-width: 960px) {
+  .menubar-inner,
+  .footer-inner {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
   .desktop-stage {
-    padding: 36px 24px 56px;
+    padding: 32px 24px 56px;
+  }
+
+  .links-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-areas:
+      "guides featured"
+      "guides video"
+      "guides directory";
+    align-items: start;
+    gap: 24px;
+  }
+
+  #guides-slot {
+    grid-area: guides;
+  }
+
+  #featured-slot {
+    grid-area: featured;
+  }
+
+  #video-slot {
+    grid-area: video;
+  }
+
+  #directory-slot {
+    grid-area: directory;
+  }
+
+  /* Inside the right column, stack Featured cards vertically so they fit comfortably */
+  .links-content .featured-stack {
+    grid-template-columns: 1fr;
+  }
+
+  #guide-stage {
+    max-width: 920px;
   }
 }
 
@@ -1314,9 +1395,10 @@ button:disabled,
   padding: 8px 12px;
   border-bottom: 2px solid var(--border-ink);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
   background: var(--bg-surface);
 }
 
