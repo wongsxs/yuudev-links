@@ -592,24 +592,42 @@
       const actions = document.createElement("div");
       actions.className = "guide-actions";
 
-      if (g.copyText) {
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "pixel-btn pixel-btn-featured";
-        copyBtn.textContent = g.copyLabel || "Salin Command";
-        copyBtn.addEventListener("click", () => copySnippet(g.copyText, g.copyLabel || "Teks"));
-        actions.appendChild(copyBtn);
-      }
+    if (g.copyText) {
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "pixel-btn pixel-btn-featured";
+      copyBtn.textContent = g.copyLabel || "Salin Command";
+      copyBtn.addEventListener("click", () => copySnippet(g.copyText, g.copyLabel || "Teks"));
+      actions.appendChild(copyBtn);
+    }
 
-      if (isValidUrl(g.externalUrl)) {
-        const extLink = document.createElement("a");
-        extLink.className = "pixel-btn guide-link-btn";
-        extLink.href = g.externalUrl.trim();
-        extLink.target = "_blank";
-        extLink.rel = "noopener noreferrer";
-        extLink.textContent = g.externalLabel || "Buka Link";
-        actions.appendChild(extLink);
-      }
+    if (g.slug && window.YUUDEV_UI) {
+      const openPageLink = document.createElement("a");
+      openPageLink.className = "pixel-btn guide-link-btn";
+      openPageLink.href = window.YUUDEV_UI.getRouteHref(g.slug);
+      openPageLink.textContent = `Buka /${g.slug}`;
+      actions.appendChild(openPageLink);
+
+      const copyRouteBtn = document.createElement("button");
+      copyRouteBtn.type = "button";
+      copyRouteBtn.className = "pixel-btn guide-link-btn";
+      copyRouteBtn.textContent = "Salin Link";
+      copyRouteBtn.addEventListener("click", () => {
+        const shareUrl = window.YUUDEV_UI.getShareUrl(g.slug);
+        copySnippet(shareUrl, `Link /${g.slug}`);
+      });
+      actions.appendChild(copyRouteBtn);
+    }
+
+    if (isValidUrl(g.externalUrl)) {
+      const extLink = document.createElement("a");
+      extLink.className = "pixel-btn guide-link-btn";
+      extLink.href = g.externalUrl.trim();
+      extLink.target = "_blank";
+      extLink.rel = "noopener noreferrer";
+      extLink.textContent = g.externalLabel || "Buka Link";
+      actions.appendChild(extLink);
+    }
 
       if (actions.childElementCount > 0) {
         body.appendChild(actions);

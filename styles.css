@@ -1253,3 +1253,94 @@ button:disabled,
   color: var(--ink-secondary);
   text-align: center;
 }
+
+/* Dedicated /reelsXX Guide Page */
+.guide-page-body {
+  padding: 20px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.guide-page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.guide-keyword-pill,
+.guide-share-pill {
+  padding: 4px 10px;
+  border: 2px solid var(--border-ink);
+  background: var(--bg-surface-alt);
+  color: var(--ink-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.guide-page-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 3.6vw, 1.65rem);
+  line-height: 1.25;
+  color: var(--ink-primary);
+}
+
+.guide-page-summary {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--ink-secondary);
+}
+
+.guide-subhead {
+  margin: 6px 0 0;
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  color: var(--ink-primary);
+}
+
+.guide-blocks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guide-block-card {
+  border: 2px solid var(--border-ink);
+  background: var(--bg-surface-alt);
+}
+
+.guide-block-head {
+  padding: 8px 12px;
+  border-bottom: 2px solid var(--border-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg-surface);
+}
+
+.guide-block-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.pixel-btn-sm {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  background: var(--cta-featured-bg);
+  color: var(--cta-featured-ink);
+}
+
+.guide-block-card .guide-code-block {
+  border: 0;
+}
+
+.guide-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
