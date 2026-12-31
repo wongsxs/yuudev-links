@@ -270,11 +270,13 @@
       border-color: #fbbf24;
       background: #92400e;
     }
+    .arc-btn.wave { border-color: #a855f7; background: linear-gradient(180deg, #7e22ce, #581c87); }
     .arc-btn.atk { border-color: #ef4444; background: linear-gradient(180deg, #dc2626, #991b1b); }
     .arc-btn.shd { border-color: #38bdf8; background: linear-gradient(180deg, #0284c7, #075985); }
     .arc-btn.dsh { border-color: #22c55e; background: linear-gradient(180deg, #16a34a, #166534); }
     .arc-btn.ult { border-color: #fbbf24; background: linear-gradient(180deg, #d97706, #92400e); color: #fef9c3; }
     .arc-btn.ult.ready { box-shadow: 0 0 20px rgba(251, 191, 36, 0.95); animation: pulseUlt 0.72s infinite alternate; }
+    .arc-btn.on-cd, .arc-btn.no-mana { opacity: 0.48; filter: grayscale(0.5); }
 
     @keyframes pulseUlt {
       from { transform: scale(1); }
@@ -375,15 +377,16 @@
       </div>
 
       <div class="kbd-legend">
-        <strong>P1:</strong> A/D Gerak • W Lompat • S Duck • Shift Dash • J Strike • K Block/Parry • L X-Ray!<br>
-        <strong>P2 (2P):</strong> ◀/▶/▲/▼ • RightShift Dash • M / , / . atau Numpad 1 / 2 / 3
+        <strong>P1:</strong> A/D/W/S • Shift Dash (15MP) • J Senjata 3-Hit • Q Wave (25MP) • K Parry • L X-Ray (60MP)<br>
+        <strong>P2 (2P):</strong> ◀/▶/▲/▼ • RightShift • M Senjata • N Wave • , Parry • . X-Ray
       </div>
 
       <div class="touch-cluster" aria-label="Jurus P1">
-        <button type="button" class="arc-btn dsh" data-key="dash">DASH</button>
-        <button type="button" class="arc-btn atk" data-key="atk">J: STRIKE</button>
-        <button type="button" class="arc-btn shd" data-key="shd">K: BLOCK</button>
-        <button type="button" class="arc-btn ult" id="ultTouchBtn" data-key="ult">L: SPECIAL</button>
+        <button type="button" class="arc-btn dsh" id="dashTouchBtn" data-key="dash">DASH</button>
+        <button type="button" class="arc-btn atk" data-key="atk">J: MELEE</button>
+        <button type="button" class="arc-btn wave" id="waveTouchBtn" data-key="wave">Q: WAVE</button>
+        <button type="button" class="arc-btn shd" id="shdTouchBtn" data-key="shd">K: PARRY</button>
+        <button type="button" class="arc-btn ult" id="ultTouchBtn" data-key="ult">L: X-RAY</button>
       </div>
     </div>
   </main>
@@ -1042,6 +1045,34 @@
         fist.castShadow = true;
         elbow.add(fist);
 
+        // Attach Physical 3D Melee Weapon to Right Hand!
+        if (side === 1) {
+          const weaponGroup = new THREE.Group();
+          weaponGroup.position.set(0, -0.52, 0.08);
+          weaponGroup.rotation.x = Math.PI * 0.42;
+          if (isWahyu) {
+            // HEX-KATANA </> (Emerald Cyber Plasma Blade)
+            const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 8), silverMat);
+            const guard = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.14), silverMat);
+            guard.position.set(0, 0.2, 0);
+            const blade = new THREE.Mesh(new THREE.BoxGeometry(0.055, 1.85, 0.12), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+            blade.position.set(0, 1.12, 0);
+            const edge = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1.9, 0.04), new THREE.MeshBasicMaterial({ color: 0xecfdf5 }));
+            edge.position.set(0, 1.14, 0.06);
+            weaponGroup.add(hilt, guard, blade, edge);
+          } else {
+            // CRACKED USB-HAMMER 500 (Heavy Iron Sledgehammer)
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 1.55, 8), silverMat);
+            shaft.position.set(0, 0.62, 0);
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.86), new THREE.MeshStandardMaterial({ color: 0x3b2252, metalness: 0.78, roughness: 0.25 }));
+            head.position.set(0, 1.48, 0);
+            const core = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.22, 0.44), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+            core.position.set(0, 1.48, 0);
+            weaponGroup.add(shaft, head, core);
+          }
+          elbow.add(weaponGroup);
+        }
+
         return { shoulder, elbow };
       }
       const armL = buildArm(-1);
@@ -1204,19 +1235,26 @@
     };
 
     const keys = {
-      p1: { left: false, right: false, down: false, jump: false, atk: false, shd: false, ult: false, dash: false },
-      p2: { left: false, right: false, down: false, jump: false, atk: false, shd: false, ult: false, dash: false },
+      p1: { left: false, right: false, down: false, jump: false, atk: false, wave: false, shd: false, ult: false, dash: false },
+      p2: { left: false, right: false, down: false, jump: false, atk: false, wave: false, shd: false, ult: false, dash: false },
     };
+
+    const dashTouchBtn = document.getElementById("dashTouchBtn");
+    const waveTouchBtn = document.getElementById("waveTouchBtn");
+    const shdTouchBtn = document.getElementById("shdTouchBtn");
 
     function makeFighter(id, x, facing) {
       return {
         id,
         name: id === "wahyu" ? "MR. WAHYU 2.0" : "DR. LOCALHOST",
         x, y: 0, vx: 0, vy: 0, facing,
-        hp: 100, hpTrail: 100, meter: 40,
+        hp: 100, hpTrail: 100,
+        mana: 100, maxMana: 100,
+        meter: 40,
         combo: 0, comboTimer: 0,
-        atkCd: 0, dashCd: 0, dashTimer: 0,
-        shdActive: 0, shdCd: 0,
+        meleeStep: 0, meleeChainTimer: 0,
+        atkCd: 0, waveCd: 0, dashCd: 0, dashTimer: 0,
+        shdActive: 0, shdCd: 0, ultCd: 0,
         hurtTimer: 0, hitFlash: 0, stunTimer: 0,
         atkPose: 0, uppercutPose: 0, crouching: false, koDown: false,
       };
@@ -1296,6 +1334,7 @@
       startBgmLoop();
     }
 
+    // J: Mechanical 3-Hit Weapon Melee Combo (FREE, restores +10 Mana on hit!)
     function fireAttack(f, opponent, isP1) {
       if (state.phase === "finish_him") {
         if ((isP1 && !state.finishVictimIsP1) || (!isP1 && state.finishVictimIsP1)) {
@@ -1304,41 +1343,75 @@
         return;
       }
       if (f.atkCd > 0 || f.stunTimer > 0 || f.shdActive > 0) return;
-      f.atkCd = 0.36; f.atkPose = 0.3;
+
+      f.meleeStep = f.meleeChainTimer > 0 ? (f.meleeStep % 3) + 1 : 1;
+      f.meleeChainTimer = 0.85;
+      f.atkCd = f.meleeStep === 3 ? 0.52 : 0.28;
+      f.atkPose = f.meleeStep === 3 ? 0.36 : 0.26;
+      if (f.meleeStep === 3 || f.crouching) f.uppercutPose = 0.36;
+
+      // Forward lunge step on weapon swing!
+      f.x += f.facing * 0.45;
+      f.x = Math.max(-9.2, Math.min(9.2, f.x));
 
       const dist = Math.abs(f.x - opponent.x);
-      if (dist < 2.65 && Math.abs(f.y - opponent.y) < 1.8) {
-        f.uppercutPose = 0.42; f.crouching = false;
+      const reach = f.id === "wahyu" ? 3.55 : 3.25;
+      if (dist < reach && Math.abs(f.y - opponent.y) < 2.2) {
         if (opponent.shdActive > 0) {
           playSfx("parry");
-          addPopup(opponent.x, opponent.y + 3.4, "BLOCKED!", "#38bdf8", 28);
-          spawnSparks3D(opponent.x, opponent.y + 1.8, 0x38bdf8, 10);
+          opponent.mana = Math.min(opponent.maxMana, opponent.mana + 18);
+          if (opponent === state.p1) state.parryCountP1++;
+          addPopup(opponent.x, opponent.y + 3.4, "PARRY! +18 MP", "#38bdf8", 28);
+          spawnSparks3D(opponent.x, opponent.y + 1.8, 0x38bdf8, 12);
           return;
         }
-        opponent.hp = Math.max(0, opponent.hp - 16);
-        opponent.hurtTimer = 0.4; opponent.hitFlash = 0.14;
-        opponent.vy = 9.5; opponent.vx = f.facing * 4.5;
+        const dmg = f.meleeStep === 3 ? 16 : (f.meleeStep === 2 ? 10 : 8);
+        opponent.hp = Math.max(0, opponent.hp - dmg);
+        opponent.hurtTimer = f.meleeStep === 3 ? 0.42 : 0.26;
+        opponent.hitFlash = 0.12;
+        if (f.meleeStep === 3) {
+          opponent.vy = 9.2;
+          opponent.vx = f.facing * 4.8;
+        } else {
+          opponent.vx = f.facing * 2.4;
+        }
         f.combo++; f.comboTimer = 2.4;
         if (isP1 && f.combo > state.maxComboP1) state.maxComboP1 = f.combo;
-        f.meter = Math.min(100, f.meter + 24);
-        opponent.meter = Math.min(100, opponent.meter + 12);
-        state.shake = 0.52; state.hitStop = 0.06;
-        spawnSparks3D(opponent.x, opponent.y + 2.0, 0xfbbf24, 22);
-        playSfx("uppercut");
-        addPopup(opponent.x, opponent.y + 3.6, f.combo >= 2 ? `UPPERCUT ${f.combo}x!` : "UPPERCUT!", "#fbbf24", 34);
+        f.mana = Math.min(f.maxMana, f.mana + 10);
+        f.meter = Math.min(100, f.meter + 14);
+        opponent.meter = Math.min(100, opponent.meter + 8);
+        state.shake = f.meleeStep === 3 ? 0.56 : 0.24;
+        state.hitStop = f.meleeStep === 3 ? 0.065 : 0.032;
+        spawnSparks3D(opponent.x, opponent.y + 1.9, f.id === "wahyu" ? 0x34d399 : 0xf59e0b, f.meleeStep === 3 ? 24 : 14);
+        playSfx(f.meleeStep === 3 ? "uppercut" : "hit");
+        const hitLabel = f.crouching ? `LOW SWEEP -${dmg}` : (f.meleeStep === 3 ? `HEAVY FINISHER -${dmg}!` : `SLASH ${f.meleeStep} -${dmg}`);
+        addPopup(opponent.x, opponent.y + 3.5, hitLabel, f.meleeStep === 3 ? "#fbbf24" : "#f8fafc", f.meleeStep === 3 ? 33 : 26);
         return;
       }
+      playSfx("dash");
+    }
 
+    // Q: Ranged Energy Wave (25 Mana, CD: 2.2s)
+    function fireWave(f, isP1) {
+      if (state.phase !== "fight" || f.stunTimer > 0 || f.shdActive > 0) return;
+      if (f.waveCd > 0) return;
+      if (f.mana < 25) {
+        addPopup(f.x, f.y + 3.5, "MANA KURANG!", "#38bdf8", 24);
+        return;
+      }
+      f.mana -= 25;
+      f.waveCd = 2.2;
+      f.atkPose = 0.28;
       playSfx("laser");
       const isWahyu = f.id === "wahyu";
       const col = isWahyu ? 0x34d399 : 0xef4444;
       const bMesh = new THREE.Group();
       const core = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55 }));
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.58 }));
       const pl = new THREE.PointLight(col, 2.2, 6);
       bMesh.add(core, halo, pl);
-      const bx = f.x + f.facing * 1.15;
-      const by = f.crouching ? f.y + 1.1 : f.y + 1.95;
+      const bx = f.x + f.facing * 1.25;
+      const by = f.crouching ? f.y + 1.15 : f.y + 1.95;
       bMesh.position.set(bx, by, 0);
       scene.add(bMesh);
       state.bolts.push({
@@ -1346,8 +1419,8 @@
         ownerIsP1: isP1,
         kind: "normal",
         x: bx, y: by,
-        vx: f.facing * (isWahyu ? 15.5 : 13.0),
-        dmg: isWahyu ? 10 : 11,
+        vx: f.facing * (isWahyu ? 16.0 : 13.5),
+        dmg: isWahyu ? 12 : 13,
         colorHex: col,
       });
     }
@@ -1358,6 +1431,7 @@
       playSfx("parry");
     }
 
+    // L: Special X-Ray Triple Wave (60 Mana, CD: 8.0s)
     function triggerXray(f, opponent, isP1) {
       if (state.phase === "finish_him") {
         if ((isP1 && !state.finishVictimIsP1) || (!isP1 && state.finishVictimIsP1)) {
@@ -1365,17 +1439,23 @@
         }
         return;
       }
-      if (f.meter < 100 || f.stunTimer > 0) return;
+      if (f.ultCd > 0 || f.stunTimer > 0) return;
+      if (f.mana < 60) {
+        addPopup(f.x, f.y + 3.5, "BUTUH 60 MP!", "#38bdf8", 24);
+        return;
+      }
+      f.mana -= 60;
+      f.ultCd = 8.0;
       f.meter = 0; f.atkPose = 0.55;
-      if (f.id === "localhost" && Math.random() < 0.22) {
-        f.stunTimer = 1.5; f.hp = Math.max(1, f.hp - 5);
+      if (f.id === "localhost" && Math.random() < 0.18) {
+        f.stunTimer = 1.4; f.hp = Math.max(1, f.hp - 5);
         state.shake = 0.45; spawnSparks3D(f.x, f.y + 2.0, 0xef4444, 22);
         addPopup(f.x, f.y + 3.7, "POWERBANK 1% MATI!!", "#fca5a5", 30);
         playSfx("powerdown"); return;
       }
       playSfx("xray");
       state.shake = 0.65; state.xrayTimer = 0.85; state.flash = 0.25; state.flashColor = "#38bdf8";
-      addPopup(f.x, f.y + 3.8, f.id === "wahyu" ? "SPECIAL: SOVEREIGN BLOW!" : "SPECIAL: FORCE-PUSH!", "#fde047", 32);
+      addPopup(f.x, f.y + 3.8, f.id === "wahyu" ? "X-RAY: SOVEREIGN BLOW!" : "X-RAY: FORCE-PUSH!", "#fde047", 32);
       [-0.45, 0, 0.45].forEach((dy) => {
         const col = f.id === "wahyu" ? 0x34d399 : 0xc084fc;
         const bMesh = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 12), new THREE.MeshBasicMaterial({ color: col }));
@@ -1421,10 +1501,13 @@
 
     function updateFighter(f, inp, opponent, dt, isP1) {
       if (f.atkCd > 0) f.atkCd = Math.max(0, f.atkCd - dt);
+      if (f.waveCd > 0) f.waveCd = Math.max(0, f.waveCd - dt);
       if (f.dashCd > 0) f.dashCd = Math.max(0, f.dashCd - dt);
       if (f.dashTimer > 0) f.dashTimer = Math.max(0, f.dashTimer - dt);
       if (f.shdActive > 0) f.shdActive = Math.max(0, f.shdActive - dt);
       if (f.shdCd > 0) f.shdCd = Math.max(0, f.shdCd - dt);
+      if (f.ultCd > 0) f.ultCd = Math.max(0, f.ultCd - dt);
+      if (f.meleeChainTimer > 0) f.meleeChainTimer = Math.max(0, f.meleeChainTimer - dt);
       if (f.hurtTimer > 0) f.hurtTimer = Math.max(0, f.hurtTimer - dt);
       if (f.hitFlash > 0) f.hitFlash = Math.max(0, f.hitFlash - dt);
       if (f.stunTimer > 0) f.stunTimer = Math.max(0, f.stunTimer - dt);
@@ -1432,6 +1515,7 @@
       if (f.uppercutPose > 0) f.uppercutPose = Math.max(0, f.uppercutPose - dt);
       if (f.comboTimer > 0) { f.comboTimer = Math.max(0, f.comboTimer - dt); if (f.comboTimer === 0) f.combo = 0; }
       if (f.hpTrail > f.hp) f.hpTrail = Math.max(f.hp, f.hpTrail - dt * 38);
+      if (state.phase === "fight") f.mana = Math.min(f.maxMana, f.mana + dt * 12);
 
       if (!f.koDown) f.facing = opponent.x >= f.x ? 1 : -1;
       const isDizzy = (state.phase === "finish_him" && ((isP1 && state.finishVictimIsP1) || (!isP1 && !state.finishVictimIsP1)));
@@ -1439,17 +1523,19 @@
       f.crouching = canAct && f.y <= 0.02 && inp.down && state.phase === "fight";
 
       if (canAct && (state.phase === "fight" || state.phase === "finish_him")) {
-        if (inp.dash && f.dashCd <= 0) {
-          f.dashCd = 0.72; f.dashTimer = 0.16;
-          f.vx = (inp.left ? -1 : (inp.right ? 1 : f.facing)) * 16;
+        if (inp.dash && f.dashCd <= 0 && f.mana >= 15) {
+          f.mana -= 15;
+          f.dashCd = 1.5; f.dashTimer = 0.16;
+          f.vx = (inp.left ? -1 : (inp.right ? 1 : f.facing)) * 16.5;
           playSfx("dash");
         }
         if (f.dashTimer <= 0) {
-          const spd = f.crouching ? 2.2 : (f.id === "wahyu" ? 7.2 : 6.4);
+          const spd = f.crouching ? 2.2 : (f.id === "wahyu" ? 7.4 : 6.6);
           f.vx = ((inp.right ? 1 : 0) - (inp.left ? 1 : 0)) * spd;
         }
         if (inp.jump && f.y <= 0.02) f.vy = 13.0;
         if (inp.atk) fireAttack(f, opponent, isP1);
+        if (inp.wave) fireWave(f, isP1);
         if (inp.shd) triggerShield(f);
         if (inp.ult) triggerXray(f, opponent, isP1);
       } else {
@@ -1465,7 +1551,7 @@
 
     function updateAI() {
       const ai = state.p2; const target = state.p1; const inp = keys.p2;
-      inp.left = inp.right = inp.down = inp.jump = inp.atk = inp.shd = inp.ult = inp.dash = false;
+      inp.left = inp.right = inp.down = inp.jump = inp.atk = inp.wave = inp.shd = inp.ult = inp.dash = false;
       if (state.phase === "finish_him") {
         if (state.finishVictimIsP1 && state.finishTimer < 2.2) inp.atk = true;
         return;
@@ -1477,10 +1563,10 @@
         if (ai.shdCd <= 0 && Math.random() < 0.5) inp.shd = true;
         else if (ai.y <= 0.02 && Math.random() < 0.3) inp.jump = true;
       }
-      if (absDist > 8.2) { if (dist > 0) inp.right = true; else inp.left = true; }
-      else if (absDist < 2.8 && Math.random() < 0.25) { if (dist > 0) inp.left = true; else inp.right = true; }
-      if (ai.meter >= 100 && Math.random() < 0.08) inp.ult = true;
-      else if (ai.atkCd <= 0 && Math.random() < 0.05) inp.atk = true;
+      if (absDist > 3.1) { if (dist > 0) inp.right = true; else inp.left = true; }
+      if (absDist > 5.0 && ai.waveCd <= 0 && ai.mana >= 25 && Math.random() < 0.032) inp.wave = true;
+      if (ai.ultCd <= 0 && ai.mana >= 60 && Math.random() < 0.015) inp.ult = true;
+      else if (absDist <= 3.3 && ai.atkCd <= 0 && Math.random() < 0.09) inp.atk = true;
     }
 
     function poseMesh(mesh, f, t) {
@@ -1663,25 +1749,37 @@
       const bx2 = rx + rw / 2 + (p2.x / 10) * (rw * 0.4);
       hctx.fillStyle = "#22c55e"; hctx.beginPath(); hctx.arc(bx1, ry + rh / 2, 6, 0, Math.PI * 2); hctx.fill();
       hctx.fillStyle = "#ef4444"; hctx.beginPath(); hctx.arc(bx2, ry + rh / 2, 6, 0, Math.PI * 2); hctx.fill();
-      // GTA V Three Thin Bars underneath Minimap
+      // GTA V Three Thin Bars underneath Minimap: HP (Green) | MANA (Cyan) | SPECIAL CD (Gold)
       const by = ry + rh + 6;
-      hctx.fillStyle = "#064e3b"; hctx.fillRect(rx, by, 106, 9);
-      hctx.fillStyle = "#22c55e"; hctx.fillRect(rx, by, 106 * (Math.max(0, p1.hp) / 100), 9);
-      hctx.fillStyle = "#0c4a6e"; hctx.fillRect(rx + 110, by, 52, 9);
-      hctx.fillStyle = "#38bdf8"; hctx.fillRect(rx + 110, by, 52 * (p1.shdCd > 0 ? Math.max(0, 1 - p1.shdCd / 1.05) : 1), 9);
-      hctx.fillStyle = "#78350f"; hctx.fillRect(rx + 166, by, 50, 9);
-      hctx.fillStyle = p1.meter >= 100 ? "#fef08a" : "#f59e0b";
-      hctx.fillRect(rx + 166, by, 50 * (p1.meter / 100), 9);
+      hctx.fillStyle = "#064e3b"; hctx.fillRect(rx, by, 100, 10);
+      hctx.fillStyle = "#22c55e"; hctx.fillRect(rx, by, 100 * (Math.max(0, p1.hp) / 100), 10);
+      hctx.fillStyle = "#0c4a6e"; hctx.fillRect(rx + 104, by, 68, 10);
+      hctx.fillStyle = "#38bdf8"; hctx.fillRect(rx + 104, by, 68 * (p1.mana / p1.maxMana), 10);
+      hctx.fillStyle = "#78350f"; hctx.fillRect(rx + 176, by, 40, 10);
+      const ultRatio = p1.ultCd > 0 ? Math.max(0, 1 - p1.ultCd / 8.0) : 1;
+      hctx.fillStyle = (p1.ultCd <= 0 && p1.mana >= 60) ? "#fef08a" : "#f59e0b";
+      hctx.fillRect(rx + 176, by, 40 * ultRatio, 10);
+      hctx.fillStyle = "#bae6fd"; hctx.font = "800 10.5px 'JetBrains Mono'"; hctx.textAlign = "left";
+      hctx.fillText(`HP ${Math.round(p1.hp)}  MP ${Math.round(p1.mana)}`, rx, ry - 8);
       // P1 Round Win Orbs
       for (let i = 0; i < 2; i++) {
         hctx.beginPath(); hctx.arc(rx + rw + 18, ry + rh - i * 20, 6.5, 0, Math.PI * 2);
         hctx.fillStyle = state.p1Wins > i ? "#fbbf24" : "#1f2937";
         hctx.fill(); hctx.strokeStyle = "#fde68a"; hctx.lineWidth = 1.5; hctx.stroke();
       }
-      if (p1.meter >= 100) {
-        hctx.fillStyle = "#fef08a"; hctx.font = "800 11px 'JetBrains Mono'"; hctx.textAlign = "left";
-        hctx.fillText("SPECIAL READY [L]", rx, ry - 8);
-      }
+      // Update live CD labels on skill buttons
+      dashTouchBtn.textContent = p1.dashCd > 0 ? `DASH ${p1.dashCd.toFixed(1)}s` : "DASH";
+      dashTouchBtn.classList.toggle("on-cd", p1.dashCd > 0);
+      dashTouchBtn.classList.toggle("no-mana", p1.mana < 15);
+      waveTouchBtn.textContent = p1.waveCd > 0 ? `Q: ${p1.waveCd.toFixed(1)}s` : "Q: WAVE";
+      waveTouchBtn.classList.toggle("on-cd", p1.waveCd > 0);
+      waveTouchBtn.classList.toggle("no-mana", p1.mana < 25);
+      shdTouchBtn.textContent = p1.shdCd > 0 ? `K: ${p1.shdCd.toFixed(1)}s` : "K: PARRY";
+      shdTouchBtn.classList.toggle("on-cd", p1.shdCd > 0);
+      ultTouchBtn.textContent = p1.ultCd > 0 ? `L: ${p1.ultCd.toFixed(1)}s` : "L: X-RAY";
+      ultTouchBtn.classList.toggle("on-cd", p1.ultCd > 0);
+      ultTouchBtn.classList.toggle("no-mana", p1.mana < 60);
+      ultTouchBtn.classList.toggle("ready", p1.ultCd <= 0 && p1.mana >= 60);
       hctx.restore();
 
       // 3D-Projected Combat Popups
@@ -1881,6 +1979,7 @@
       if (code === "KeyW") keys.p1.jump = down;
       if (code === "ShiftLeft") keys.p1.dash = down;
       if (code === "KeyJ") keys.p1.atk = down;
+      if (code === "KeyQ") keys.p1.wave = down;
       if (code === "KeyK") keys.p1.shd = down;
       if (code === "KeyL") keys.p1.ult = down;
       if (gameMode === "2p") {
@@ -1890,6 +1989,7 @@
         if (code === "ArrowUp") keys.p2.jump = down;
         if (code === "ShiftRight") keys.p2.dash = down;
         if (code === "KeyM" || code === "Numpad1") keys.p2.atk = down;
+        if (code === "KeyN" || code === "Numpad4") keys.p2.wave = down;
         if (code === "Comma" || code === "Numpad2") keys.p2.shd = down;
         if (code === "Period" || code === "Numpad3") keys.p2.ult = down;
       }
