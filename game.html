@@ -392,6 +392,7 @@
   </main>
 
   <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/GLTFLoader.js"></script>
   <script>
   (() => {
     const W = 1280;
@@ -1258,6 +1259,146 @@
     const meshP1 = createFighterMesh("wahyu");
     const meshP2 = createFighterMesh("localhost");
 
+    // ---------------------------------------------------------
+    // REAL CC0 GLB MOCAP FIGHTERS (19k TRIS + 17 BONES + 20 CLIPS)
+    // ---------------------------------------------------------
+    const gltfLoader = (typeof THREE.GLTFLoader === "function") ? new THREE.GLTFLoader() : null;
+    const glbCache = {};
+
+    function buildWeaponMesh(id) {
+      const silverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.16 });
+      const wg = new THREE.Group();
+      if (id === "wahyu") {
+        // HEX-KATANA </> (scaled for real 1.8m skeleton RightHand bone)
+        const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.28, 8), silverMat);
+        const guard = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.09), silverMat);
+        guard.position.set(0, 0.13, 0);
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.15, 0.07), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+        blade.position.set(0, 0.72, 0);
+        const edge = new THREE.Mesh(new THREE.BoxGeometry(0.015, 1.18, 0.025), new THREE.MeshBasicMaterial({ color: 0xecfdf5 }));
+        edge.position.set(0, 0.73, 0.035);
+        wg.add(hilt, guard, blade, edge);
+      } else {
+        // CRACKED USB-HAMMER 500 (scaled for real 1.85m skeleton RightHand bone)
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.032, 0.98, 8), silverMat);
+        shaft.position.set(0, 0.42, 0);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.56), new THREE.MeshStandardMaterial({ color: 0x3b2252, metalness: 0.78, roughness: 0.25 }));
+        head.position.set(0, 0.94, 0);
+        const core = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.28), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        core.position.set(0, 0.94, 0);
+        wg.add(shaft, head, core);
+      }
+      wg.rotation.x = Math.PI * 0.45;
+      return wg;
+    }
+
+    function attachGlbToSlot(id, slotIdx, gltf) {
+      const isWahyu = id === "wahyu";
+      const root = new THREE.Group();
+      const model = gltf.scene;
+      model.scale.set(1.88, 1.88, 1.88);
+      let mainMat = null;
+      model.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          if (obj.material) {
+            obj.material = obj.material.clone();
+            if (!mainMat) mainMat = obj.material;
+          }
+        }
+      });
+      root.add(model);
+
+      // Parent physical 3D weapon directly onto real RightHand skeleton bone!
+      const rightHand = model.getObjectByName("RightHand") || model.getObjectByName("mixamorigRightHand");
+      if (rightHand) {
+        rightHand.add(buildWeaponMesh(id));
+      }
+
+      // Shield & Slash Arc overlays matching real model height
+      const shieldMesh = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(2.15, 1),
+        new THREE.MeshBasicMaterial({ color: isWahyu ? 0x34d399 : 0xc084fc, transparent: true, opacity: 0.26, wireframe: true })
+      );
+      shieldMesh.position.set(0, 1.75, 0);
+      shieldMesh.visible = false;
+      root.add(shieldMesh);
+
+      const slashArc = new THREE.Mesh(
+        new THREE.RingGeometry(1.15, 2.45, 22, 1, -Math.PI * 0.45, Math.PI * 0.9),
+        new THREE.MeshBasicMaterial({ color: isWahyu ? 0x34d399 : 0xf87171, transparent: true, opacity: 0.78, side: THREE.DoubleSide })
+      );
+      slashArc.position.set(0, 1.85, 0.7);
+      slashArc.visible = false;
+      root.add(slashArc);
+
+      const auraLight = new THREE.PointLight(isWahyu ? 0x10b981 : 0xef4444, 1.25, 6.5);
+      auraLight.position.set(0, 1.8, 1.1);
+      root.add(auraLight);
+
+      // Setup AnimationMixer & real motion-capture clip dictionary
+      const mixer = new THREE.AnimationMixer(model);
+      const actions = {};
+      (gltf.animations || []).forEach((clip) => {
+        actions[clip.name] = mixer.clipAction(clip);
+      });
+      const idleAction = actions["idle-a"];
+      if (idleAction) idleAction.play();
+
+      root.userData = {
+        isGlb: true,
+        model,
+        mixer,
+        actions,
+        currentClip: idleAction ? "idle-a" : "",
+        shieldMesh,
+        slashArc,
+        armorMat: mainMat || { emissive: { setHex() {} }, emissiveIntensity: 0 },
+        auraLight,
+      };
+
+      // Swap into active scene slot cleanly
+      const oldMesh = slotIdx === 1 ? activeMesh1 : activeMesh2;
+      if (oldMesh) scene.remove(oldMesh);
+      if (slotIdx === 1) activeMesh1 = root; else activeMesh2 = root;
+      scene.add(root);
+    }
+
+    function playClip(u, name, loop = true, timeScale = 1.0, fade = 0.14) {
+      if (!u.isGlb || !u.actions[name]) return;
+      if (u.currentClip === name) {
+        u.actions[name].timeScale = timeScale;
+        return;
+      }
+      const prev = u.currentClip ? u.actions[u.currentClip] : null;
+      const next = u.actions[name];
+      next.reset();
+      next.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
+      next.clampWhenFinished = !loop;
+      next.timeScale = timeScale;
+      next.play();
+      if (prev) prev.crossFadeTo(next, fade, false);
+      u.currentClip = name;
+    }
+
+    function loadGlbFighter(id, slotIdx) {
+      if (!gltfLoader) return;
+      const url = id === "wahyu"
+        ? "./models/samurai-warrior-character.glb"
+        : "./models/humanoid-robot.glb";
+      gltfLoader.load(
+        url,
+        (gltf) => {
+          glbCache[id] = gltf;
+          const targetId = slotIdx === 1 ? p1Choice : (p1Choice === "wahyu" ? "localhost" : "wahyu");
+          if (targetId === id) attachGlbToSlot(id, slotIdx, gltf);
+        },
+        undefined,
+        () => { /* keeps procedural rig fallback cleanly if missing */ }
+      );
+    }
+
     // Dynamic 3D Fatality Props
     const deleteBeam = new THREE.Mesh(
       new THREE.CylinderGeometry(1.3, 1.3, 30, 16, 1, true),
@@ -1378,8 +1519,13 @@
     function rebuildFighterMeshes() {
       if (activeMesh1) scene.remove(activeMesh1);
       if (activeMesh2) scene.remove(activeMesh2);
+      const p2Choice = p1Choice === "wahyu" ? "localhost" : "wahyu";
       activeMesh1 = createFighterMesh(p1Choice);
-      activeMesh2 = createFighterMesh(p1Choice === "wahyu" ? "localhost" : "wahyu");
+      activeMesh2 = createFighterMesh(p2Choice);
+      if (glbCache[p1Choice]) attachGlbToSlot(p1Choice, 1, glbCache[p1Choice]);
+      else loadGlbFighter(p1Choice, 1);
+      if (glbCache[p2Choice]) attachGlbToSlot(p2Choice, 2, glbCache[p2Choice]);
+      else loadGlbFighter(p2Choice, 2);
     }
 
     function startRound(roundNum, keepMeters = false) {
@@ -1651,13 +1797,55 @@
 
     const lerp = (a, b, k) => a + (b - a) * k;
 
-    function poseMesh(mesh, f, t) {
+    function poseMesh(mesh, f, t, rawDt = 0.016) {
       const u = mesh.userData;
       const k = 0.24; // Silky smooth spring-damped joint blending
       mesh.position.set(f.x, f.y, 0);
-      mesh.rotation.y = lerp(mesh.rotation.y, f.facing > 0 ? Math.PI * 0.32 : -Math.PI * 0.32, 0.28);
+      mesh.rotation.y = lerp(mesh.rotation.y, f.facing > 0 ? Math.PI * 0.34 : -Math.PI * 0.34, 0.28);
       u.shieldMesh.visible = f.shdActive > 0;
       u.shieldMesh.rotation.y += 0.06;
+
+      // Real Motion-Capture GLB AnimationMixer path!
+      if (u.isGlb) {
+        const isDizzy = (state.phase === "finish_him" && ((f === state.p1 && state.finishVictimIsP1) || (f === state.p2 && !state.finishVictimIsP1)));
+        const moving = Math.abs(f.vx) > 0.35 && f.y <= 0.02;
+        const inAir = f.y > 0.08;
+
+        if (f.koDown) {
+          u.model.rotation.x = lerp(u.model.rotation.x, -Math.PI * 0.48, 0.16);
+          u.model.position.y = lerp(u.model.position.y, 0.3, 0.16);
+        } else {
+          u.model.rotation.x = lerp(u.model.rotation.x, f.hurtTimer > 0 ? -0.24 : (f.dashTimer > 0 ? 0.25 : 0), 0.2);
+          u.model.position.y = lerp(u.model.position.y, f.crouching ? -0.35 : 0, 0.22);
+        }
+
+        if (f.uppercutPose > 0) {
+          playClip(u, "backflip", false, 1.9, 0.08);
+          u.slashArc.visible = true;
+          u.slashArc.rotation.set(0.2, 0.4, Math.PI * 0.45);
+          u.slashArc.scale.set(1.22, 1.22, 1.22);
+        } else if (f.atkPose > 0) {
+          playClip(u, f.meleeStep === 2 ? "kick-roundhouse" : "punch-cross", false, 1.85, 0.07);
+          u.slashArc.visible = true;
+          u.slashArc.rotation.set(f.meleeStep === 2 ? 0.45 : 0.18, f.meleeStep === 2 ? -0.2 : 0.3, f.meleeStep === 2 ? -0.6 : 0.2);
+          u.slashArc.scale.set(1.0, 1.0, 1.0);
+        } else {
+          u.slashArc.visible = false;
+          if (state.phase === "over" && !f.koDown) playClip(u, "cheer-two-arms", true, 1.0, 0.2);
+          else if (isDizzy) playClip(u, "zombie-walk", true, 0.85, 0.18);
+          else if (inAir) playClip(u, "jump-2", false, 1.25, 0.12);
+          else if (f.dashTimer > 0) playClip(u, "jog", true, 1.65, 0.08);
+          else if (moving) playClip(u, "walk", true, 1.25, 0.12);
+          else playClip(u, "idle-a", true, 1.0, 0.16);
+        }
+
+        u.mixer.update(rawDt);
+        if (u.armorMat && u.armorMat.emissive) {
+          u.armorMat.emissive.setHex(f.hitFlash > 0 ? 0xffffff : 0x000000);
+          u.armorMat.emissiveIntensity = f.hitFlash > 0 ? 0.75 : 0;
+        }
+        return;
+      }
 
       const moving = Math.abs(f.vx) > 0.35 && f.y <= 0.02;
       const inAir = f.y > 0.08;
@@ -2034,8 +2222,8 @@
       }
 
       if (state.p1 && state.p2) {
-        poseMesh(activeMesh1, state.p1, state.time);
-        poseMesh(activeMesh2, state.p2, state.time);
+        poseMesh(activeMesh1, state.p1, state.time, dt);
+        poseMesh(activeMesh2, state.p2, state.time, dt);
         const midX = (state.p1.x + state.p2.x) * 0.5;
         const dist = Math.abs(state.p1.x - state.p2.x);
         const targetZ = state.phase === "fatality_fx" ? 10.5 : (12.8 + Math.min(4.8, dist * 0.36));
@@ -2053,10 +2241,12 @@
       requestAnimationFrame(loop);
     }
 
-    // Boot live 3D Los Santos idle scene immediately!
+    // Boot live 3D Los Santos idle scene + preload real CC0 GLB mocap fighters!
     buildCityForStage("sunset");
     state.p1 = makeFighter("wahyu", -4.2, 1);
     state.p2 = makeFighter("localhost", 4.2, -1);
+    loadGlbFighter("wahyu", 1);
+    loadGlbFighter("localhost", 2);
     requestAnimationFrame(loop);
 
     const keyMap = (code, down) => {
