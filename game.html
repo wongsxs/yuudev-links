@@ -889,13 +889,29 @@
       const accentMat = new THREE.MeshBasicMaterial({ color: accentHex });
       const glowColor = isWahyu ? 0x10b981 : 0xef4444;
 
-      // Pelvis & Utility Belt
-      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.32, 0.34, 12), darkMat);
-      pelvis.scale.set(1.22, 1, 0.82);
+      // Pelvis & Tactical Hip Tassets + Utility Belt
+      const pelvisGeo = new THREE.LatheGeometry([
+        new THREE.Vector2(0.01, -0.18),
+        new THREE.Vector2(0.28, -0.15),
+        new THREE.Vector2(0.35, 0.0),
+        new THREE.Vector2(0.38, 0.16),
+        new THREE.Vector2(0.01, 0.18),
+      ], 14);
+      const pelvis = new THREE.Mesh(pelvisGeo, darkMat);
+      pelvis.scale.set(1.2, 1, 0.82);
       pelvis.castShadow = true;
       hips.add(pelvis);
 
-      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.14, 12), silverMat);
+      // Armored Side Hip Tassets (heroic skirt plates)
+      [-0.4, 0.4].forEach((tx) => {
+        const tasset = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.36, 0.42), armorMat);
+        tasset.position.set(tx, -0.06, 0);
+        tasset.rotation.z = tx < 0 ? 0.22 : -0.22;
+        tasset.castShadow = true;
+        hips.add(tasset);
+      });
+
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.13, 14), silverMat);
       belt.position.set(0, 0.12, 0);
       belt.scale.set(1.16, 1, 0.82);
       hips.add(belt);
@@ -903,58 +919,90 @@
       buckle.position.set(0, 0.12, 0.34);
       hips.add(buckle);
 
-      // Full Hierarchical Legs: Hip -> Thigh -> Knee -> Shin -> Boot
+      // Sculpted Muscular Legs: Hip -> Quad Thigh -> Knee -> Calf Shin -> Ankle -> Boot
+      const thighGeo = new THREE.LatheGeometry([
+        new THREE.Vector2(0.01, -0.62),
+        new THREE.Vector2(0.135, -0.58),
+        new THREE.Vector2(0.165, -0.35),
+        new THREE.Vector2(0.21, -0.14),
+        new THREE.Vector2(0.18, 0.02),
+        new THREE.Vector2(0.01, 0.04),
+      ], 12);
+      const shinGeo = new THREE.LatheGeometry([
+        new THREE.Vector2(0.01, -0.56),
+        new THREE.Vector2(0.105, -0.52),
+        new THREE.Vector2(0.155, -0.22),
+        new THREE.Vector2(0.14, -0.02),
+        new THREE.Vector2(0.01, 0.02),
+      ], 12);
+
       function buildLeg(side) {
         const hip = new THREE.Group();
         hip.position.set(side * 0.26, -0.06, 0);
         hips.add(hip);
 
-        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.62, 12), darkMat);
-        thigh.position.set(0, -0.31, 0);
+        const thigh = new THREE.Mesh(thighGeo, darkMat);
         thigh.castShadow = true;
         hip.add(thigh);
 
-        // Tactical thigh strap
-        const strap = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.025, 6, 12), armorMat);
+        // Tactical thigh armor plate & strap
+        const strap = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.026, 6, 12), armorMat);
         strap.position.set(0, -0.26, 0);
         strap.rotation.x = Math.PI / 2;
         hip.add(strap);
+        const outerPlate = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.22), armorMat);
+        outerPlate.position.set(side * 0.16, -0.28, 0);
+        hip.add(outerPlate);
 
         const knee = new THREE.Group();
         knee.position.set(0, -0.6, 0);
         hip.add(knee);
 
-        const kneePad = new THREE.Mesh(new THREE.SphereGeometry(0.155, 10, 8), armorMat);
-        kneePad.position.set(0, 0, 0.08);
-        kneePad.scale.set(0.95, 1.05, 0.85);
+        const kneePad = new THREE.Mesh(new THREE.DodecahedronGeometry(0.145, 0), silverMat);
+        kneePad.position.set(0, 0, 0.09);
+        kneePad.scale.set(0.92, 1.12, 0.78);
         knee.add(kneePad);
 
-        const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.115, 0.56, 12), armorMat);
-        shin.position.set(0, -0.28, 0);
+        const shin = new THREE.Mesh(shinGeo, armorMat);
         shin.castShadow = true;
         knee.add(shin);
 
-        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.48), new THREE.MeshStandardMaterial({ color: 0x090d14, metalness: 0.6, roughness: 0.38 }));
-        boot.position.set(0, -0.5, 0.12);
+        const ankle = new THREE.Group();
+        ankle.position.set(0, -0.52, 0);
+        knee.add(ankle);
+
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.19, 0.46), new THREE.MeshStandardMaterial({ color: 0x090d14, metalness: 0.65, roughness: 0.34 }));
+        boot.position.set(0, 0.02, 0.11);
         boot.castShadow = true;
-        knee.add(boot);
+        ankle.add(boot);
 
-        const soleGlow = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.04, 0.49), accentMat);
-        soleGlow.position.set(0, -0.59, 0.12);
-        knee.add(soleGlow);
+        const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8), silverMat);
+        toeCap.position.set(0, -0.01, 0.32);
+        toeCap.scale.set(1.02, 0.68, 0.9);
+        ankle.add(toeCap);
 
-        return { hip, knee };
+        const soleGlow = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.04, 0.5), accentMat);
+        soleGlow.position.set(0, -0.08, 0.13);
+        ankle.add(soleGlow);
+
+        return { hip, knee, ankle };
       }
       const legL = buildLeg(-1);
       const legR = buildLeg(1);
 
-      // Spine & Sculpted V-Taper Chest
+      // Spine & Sculpted V-Taper Athletic Lathe Torso
       const spine = new THREE.Group();
       spine.position.set(0, 0.2, 0);
       hips.add(spine);
 
-      const abs = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.32, 0.46, 12), darkMat);
-      abs.position.set(0, 0.24, 0);
+      const absGeo = new THREE.LatheGeometry([
+        new THREE.Vector2(0.01, 0.0),
+        new THREE.Vector2(0.32, 0.04),
+        new THREE.Vector2(0.35, 0.26),
+        new THREE.Vector2(0.41, 0.46),
+        new THREE.Vector2(0.01, 0.48),
+      ], 14);
+      const abs = new THREE.Mesh(absGeo, darkMat);
       abs.scale.set(1.18, 1, 0.78);
       abs.castShadow = true;
       spine.add(abs);
@@ -963,19 +1011,42 @@
       chest.position.set(0, 0.46, 0);
       spine.add(chest);
 
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.38, 0.74, 14), armorMat);
-      torso.position.set(0, 0.36, 0);
-      torso.scale.set(1.16, 1, 0.74);
+      const chestGeo = new THREE.LatheGeometry([
+        new THREE.Vector2(0.01, 0.0),
+        new THREE.Vector2(0.39, 0.02),
+        new THREE.Vector2(0.49, 0.28),
+        new THREE.Vector2(0.61, 0.58),
+        new THREE.Vector2(0.56, 0.74),
+        new THREE.Vector2(0.28, 0.78),
+        new THREE.Vector2(0.01, 0.79),
+      ], 16);
+      const torso = new THREE.Mesh(chestGeo, armorMat);
+      torso.scale.set(1.16, 1, 0.72);
       torso.castShadow = true;
       chest.add(torso);
 
-      // Sculpted Pectoral Armor Plates
-      [-0.22, 0.22].forEach((px) => {
-        const pec = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 0.16), armorMat);
-        pec.position.set(px, 0.44, 0.31);
-        pec.rotation.y = px < 0 ? 0.18 : -0.18;
+      // Sculpted Pectoral Armor Plates + Harness Straps
+      [-0.23, 0.23].forEach((px) => {
+        const pec = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.34, 0.16), armorMat);
+        pec.position.set(px, 0.46, 0.32);
+        pec.rotation.y = px < 0 ? 0.22 : -0.22;
         pec.castShadow = true;
         chest.add(pec);
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 0.1), silverMat);
+        strap.position.set(px * 0.9, 0.28, 0.37);
+        strap.rotation.z = px < 0 ? -0.18 : 0.18;
+        chest.add(strap);
+      });
+
+      // Back-Mounted Reactor Pack (Emerald Coolant / Crimson 1% Battery!)
+      const pack = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.24), darkMat);
+      pack.position.set(0, 0.4, -0.34);
+      pack.castShadow = true;
+      chest.add(pack);
+      [-0.16, 0.16].forEach((cx) => {
+        const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.42, 10), accentMat);
+        cell.position.set(cx, 0.4, -0.45);
+        chest.add(cell);
       });
 
       // High Collar
@@ -1166,11 +1237,20 @@
       shieldMesh.visible = false;
       root.add(shieldMesh);
 
+      // Dynamic 3D Weapon Slash Arc Mesh (visible during swings!)
+      const slashArc = new THREE.Mesh(
+        new THREE.RingGeometry(1.1, 2.35, 22, 1, -Math.PI * 0.45, Math.PI * 0.9),
+        new THREE.MeshBasicMaterial({ color: isWahyu ? 0x34d399 : 0xf87171, transparent: true, opacity: 0.78, side: THREE.DoubleSide })
+      );
+      slashArc.position.set(0, 1.85, 0.7);
+      slashArc.visible = false;
+      root.add(slashArc);
+
       const auraLight = new THREE.PointLight(glowColor, 1.15, 6);
       auraLight.position.set(0, 1.8, 1.1);
       root.add(auraLight);
 
-      root.userData = { ...root.userData, hips, spine, chest, headGroup, legL, legR, armL, armR, capePivot, shieldMesh, armorMat, auraLight };
+      root.userData = { ...root.userData, hips, spine, chest, headGroup, legL, legR, armL, armR, capePivot, shieldMesh, slashArc, armorMat, auraLight };
       scene.add(root);
       return root;
     }
@@ -1569,90 +1649,97 @@
       else if (absDist <= 3.3 && ai.atkCd <= 0 && Math.random() < 0.09) inp.atk = true;
     }
 
+    const lerp = (a, b, k) => a + (b - a) * k;
+
     function poseMesh(mesh, f, t) {
       const u = mesh.userData;
+      const k = 0.24; // Silky smooth spring-damped joint blending
       mesh.position.set(f.x, f.y, 0);
-      mesh.rotation.y = f.facing > 0 ? Math.PI * 0.32 : -Math.PI * 0.32;
+      mesh.rotation.y = lerp(mesh.rotation.y, f.facing > 0 ? Math.PI * 0.32 : -Math.PI * 0.32, 0.28);
       u.shieldMesh.visible = f.shdActive > 0;
-      u.shieldMesh.rotation.y += 0.05;
+      u.shieldMesh.rotation.y += 0.06;
 
       const moving = Math.abs(f.vx) > 0.35 && f.y <= 0.02;
       const inAir = f.y > 0.08;
       const walk = moving ? Math.sin(t * 14) : 0;
 
-      // Full-body breathing & stance height
+      // Target joint angles
+      let hipsY = 1.2 + Math.sin(t * 4.5) * 0.045;
+      let hipsRX = 0, spineRX = 0.08, spineRY = Math.sin(t * 2.5) * 0.07, headRX = 0;
+      let hipL = -0.2, kneeL = 0.32, hipR = 0.16, kneeR = 0.24;
+      let shL = -0.78 + Math.sin(t * 4.5) * 0.08, elL = -1.28;
+      let shR = -0.68 - Math.sin(t * 4.5) * 0.08, elR = -1.16;
+
       if (f.koDown) {
-        u.hips.rotation.x = -Math.PI * 0.48;
-        u.hips.position.y = 0.42;
-        u.spine.rotation.x = 0.1;
-        u.spine.rotation.y = 0;
-        u.legL.hip.rotation.x = 0.25; u.legL.knee.rotation.x = 0.35;
-        u.legR.hip.rotation.x = -0.15; u.legR.knee.rotation.x = 0.2;
-        u.armL.shoulder.rotation.x = -0.8; u.armL.elbow.rotation.x = -0.4;
-        u.armR.shoulder.rotation.x = -1.2; u.armR.elbow.rotation.x = -0.3;
+        hipsRX = -Math.PI * 0.48; hipsY = 0.42; spineRX = 0.1; spineRY = 0;
+        hipL = 0.25; kneeL = 0.35; hipR = -0.15; kneeR = 0.2;
+        shL = -0.8; elL = -0.4; shR = -1.2; elR = -0.3;
       } else if (f.hurtTimer > 0) {
-        u.hips.rotation.x = -0.18;
-        u.hips.position.y = 1.18;
-        u.spine.rotation.x = -0.25;
-        u.spine.rotation.y = -0.2;
-        u.headGroup.rotation.x = -0.35;
-        u.armL.shoulder.rotation.x = -0.6; u.armL.elbow.rotation.x = -0.5;
-        u.armR.shoulder.rotation.x = -0.4; u.armR.elbow.rotation.x = -0.6;
-        u.legL.hip.rotation.x = 0.18; u.legL.knee.rotation.x = 0.25;
-        u.legR.hip.rotation.x = -0.1; u.legR.knee.rotation.x = 0.2;
+        hipsRX = -0.2; hipsY = 1.16; spineRX = -0.28; spineRY = -0.24; headRX = -0.38;
+        shL = -0.6; elL = -0.5; shR = -0.35; elR = -0.6;
+        hipL = 0.22; kneeL = 0.28; hipR = -0.1; kneeR = 0.2;
       } else if (f.crouching) {
-        u.hips.rotation.x = 0.12;
-        u.hips.position.y = 0.86;
-        u.spine.rotation.x = 0.24;
-        u.spine.rotation.y = 0.12;
-        u.headGroup.rotation.x = -0.22;
-        u.legL.hip.rotation.x = -0.85; u.legL.knee.rotation.x = 1.35;
-        u.legR.hip.rotation.x = -0.65; u.legR.knee.rotation.x = 1.15;
-        u.armL.shoulder.rotation.x = -0.9; u.armL.elbow.rotation.x = -1.25;
-        u.armR.shoulder.rotation.x = -0.7; u.armR.elbow.rotation.x = -1.3;
+        hipsRX = 0.14; hipsY = 0.84; spineRX = 0.26; spineRY = 0.14; headRX = -0.24;
+        hipL = -0.9; kneeL = 1.42; hipR = -0.68; kneeR = 1.18;
+        shL = -0.95; elL = -1.28; shR = -0.72; elR = -1.32;
       } else if (inAir) {
-        u.hips.rotation.x = 0.08;
-        u.hips.position.y = 1.28;
-        u.spine.rotation.x = 0.14;
-        u.spine.rotation.y = 0;
-        u.headGroup.rotation.x = -0.05;
-        u.legL.hip.rotation.x = -0.75; u.legL.knee.rotation.x = 1.2;
-        u.legR.hip.rotation.x = -0.25; u.legR.knee.rotation.x = 0.6;
-        u.armL.shoulder.rotation.x = -1.0; u.armL.elbow.rotation.x = -1.1;
-        u.armR.shoulder.rotation.x = -0.6; u.armR.elbow.rotation.x = -0.9;
-      } else {
-        // Martial arts fighting guard stance + full stride legs
-        u.hips.rotation.x = moving ? 0.1 : 0;
-        u.hips.position.y = 1.2 + Math.sin(t * 4.5) * 0.045;
-        u.spine.rotation.x = f.dashTimer > 0 ? 0.34 : 0.08;
-        u.spine.rotation.y = Math.sin(t * 2.5) * 0.06;
-        u.headGroup.rotation.x = 0;
-
-        u.legL.hip.rotation.x = moving ? walk * 0.62 : -0.18;
-        u.legL.knee.rotation.x = moving ? Math.max(0, -walk * 0.72) + 0.18 : 0.28;
-        u.legR.hip.rotation.x = moving ? -walk * 0.62 : 0.16;
-        u.legR.knee.rotation.x = moving ? Math.max(0, walk * 0.72) + 0.18 : 0.22;
-
-        // Guard arms (left & right elbows bent naturally near chin!)
-        u.armL.shoulder.rotation.x = f.shdActive > 0 ? -1.45 : (-0.75 + (moving ? -walk * 0.35 : Math.sin(t * 4.5) * 0.08));
-        u.armL.elbow.rotation.x = f.shdActive > 0 ? -1.35 : -1.25;
-        u.armR.shoulder.rotation.x = f.shdActive > 0 ? -1.35 : (-0.65 + (moving ? walk * 0.35 : -Math.sin(t * 4.5) * 0.08));
-        u.armR.elbow.rotation.x = f.shdActive > 0 ? -1.35 : -1.15;
+        hipsRX = 0.1; hipsY = 1.3; spineRX = 0.16; spineRY = 0; headRX = -0.06;
+        hipL = -0.78; kneeL = 1.24; hipR = -0.28; kneeR = 0.64;
+        shL = -1.05; elL = -1.12; shR = -0.6; elR = -0.92;
+      } else if (moving) {
+        hipsRX = f.dashTimer > 0 ? 0.26 : 0.1;
+        spineRX = f.dashTimer > 0 ? 0.34 : 0.12;
+        hipL = walk * 0.68; kneeL = Math.max(0, -walk * 0.78) + 0.2;
+        hipR = -walk * 0.68; kneeR = Math.max(0, walk * 0.78) + 0.2;
+        shL = -0.68 - walk * 0.38; shR = -0.58 + walk * 0.38;
       }
 
-      // Expressive Attack Snaps
+      if (f.shdActive > 0 && !f.koDown) {
+        shL = -1.48; elL = -1.38; shR = -1.38; elR = -1.38;
+        spineRY = -0.2;
+      }
+
+      // Distinct 3-Hit Weapon Swing Choreography + 3D Slash Arc!
       if (f.uppercutPose > 0) {
-        u.spine.rotation.y = 0.42;
-        u.spine.rotation.x = -0.18;
-        u.armR.shoulder.rotation.x = -2.65;
-        u.armR.elbow.rotation.x = -0.25;
+        spineRY = 0.52; spineRX = -0.2; headRX = -0.18;
+        shR = -2.7; elR = -0.2;
+        u.slashArc.visible = true;
+        u.slashArc.rotation.set(0.2, 0.4, Math.PI * 0.45);
+        u.slashArc.scale.set(1.22, 1.22, 1.22);
       } else if (f.atkPose > 0) {
-        u.spine.rotation.y = 0.32;
-        u.armR.shoulder.rotation.x = -1.58;
-        u.armR.elbow.rotation.x = -0.08;
+        if (f.meleeStep === 2) {
+          spineRY = -0.48; shR = -1.42; elR = -0.1;
+          u.slashArc.rotation.set(0.45, -0.2, -0.6);
+        } else {
+          spineRY = 0.46; shR = -1.62; elR = -0.06;
+          u.slashArc.rotation.set(0.18, 0.3, 0.2);
+        }
+        u.slashArc.visible = true;
+        u.slashArc.scale.set(1.0, 1.0, 1.0);
+      } else {
+        u.slashArc.visible = false;
       }
 
-      u.capePivot.rotation.x = 0.14 + Math.min(0.6, Math.abs(f.vx) * 0.055) + Math.sin(t * 5.2) * 0.08;
+      // Apply smooth spring interpolation to every joint
+      u.hips.position.y = lerp(u.hips.position.y, hipsY, k);
+      u.hips.rotation.x = lerp(u.hips.rotation.x, hipsRX, k);
+      u.spine.rotation.x = lerp(u.spine.rotation.x, spineRX, k);
+      u.spine.rotation.y = lerp(u.spine.rotation.y, spineRY, k);
+      u.headGroup.rotation.x = lerp(u.headGroup.rotation.x, headRX, k);
+
+      u.legL.hip.rotation.x = lerp(u.legL.hip.rotation.x, hipL, k);
+      u.legL.knee.rotation.x = lerp(u.legL.knee.rotation.x, kneeL, k);
+      u.legL.ankle.rotation.x = lerp(u.legL.ankle.rotation.x, -(hipL + kneeL) * 0.65, k);
+      u.legR.hip.rotation.x = lerp(u.legR.hip.rotation.x, hipR, k);
+      u.legR.knee.rotation.x = lerp(u.legR.knee.rotation.x, kneeR, k);
+      u.legR.ankle.rotation.x = lerp(u.legR.ankle.rotation.x, -(hipR + kneeR) * 0.65, k);
+
+      u.armL.shoulder.rotation.x = lerp(u.armL.shoulder.rotation.x, shL, 0.34);
+      u.armL.elbow.rotation.x = lerp(u.armL.elbow.rotation.x, elL, 0.34);
+      u.armR.shoulder.rotation.x = lerp(u.armR.shoulder.rotation.x, shR, 0.38);
+      u.armR.elbow.rotation.x = lerp(u.armR.elbow.rotation.x, elR, 0.38);
+
+      u.capePivot.rotation.x = lerp(u.capePivot.rotation.x, 0.14 + Math.min(0.65, Math.abs(f.vx) * 0.055) + Math.sin(t * 5.2) * 0.09, 0.18);
 
       if (u.tentacles) {
         u.tentacles.forEach((tn, idx) => {
