@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>MORTAL KOMBAT IT: MR. WAHYU 2.0 vs DR. LOCALHOST (16:9) | YuuDev</title>
-  <meta name="description" content="Game battle 16:9 gaya Mortal Kombat: Mr. Wahyu 2.0 vs Dr. Localhost! 3 Arena, Best of 3, Dash Afterimage, Crouch Uppercut, X-Ray Skeleton Blow, Finish Him, dan Fatality unik.">
-  <meta name="theme-color" content="#140406">
+  <title>LOS SANTOS BATTLE: MR. WAHYU 2.0 vs DR. LOCALHOST (3D GTA V Style) | YuuDev</title>
+  <meta name="description" content="Game battle 3D WebGL 16:9 bergaya grafik GTA 5 Los Santos! Mr. Wahyu 2.0 vs Dr. Localhost di atas Helipad Sunset, Vinewood Night, dan Highway Overpass.">
+  <meta name="theme-color" content="#0d1117">
   <link rel="icon" type="image/png" href="./avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800;900&family=JetBrains+Mono:wght@700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       min-height: 100%;
-      background: radial-gradient(circle at 50% 12%, #2d070c 0%, #050307 78%);
+      background: radial-gradient(circle at 50% 8%, #2a1812 0%, #090b10 62%, #040508 100%);
       color: #f8fafc;
-      font-family: 'Montserrat', system-ui, sans-serif;
+      font-family: 'Oswald', system-ui, sans-serif;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
@@ -26,7 +26,7 @@
       width: 100%;
       max-width: 1200px;
       margin: 0 auto;
-      padding: 10px 14px;
+      padding: 9px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -36,32 +36,34 @@
     .topbar-left, .topbar-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
     .nav-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: 1.5px solid rgba(239, 68, 68, 0.45);
-      background: rgba(24, 8, 10, 0.88);
-      color: #fef2f2;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      background: rgba(12, 16, 23, 0.9);
+      color: #f8fafc;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       text-decoration: none;
       cursor: pointer;
+      letter-spacing: 0.3px;
       transition: transform 0.12s, border-color 0.12s, background 0.12s;
     }
     .nav-pill:hover, .nav-pill.active {
       border-color: #fbbf24;
-      background: #7f1d1d;
+      background: #92400e;
+      color: #fef9c3;
     }
     .nav-pill.purple.active {
       border-color: #c084fc;
-      background: #4c1d95;
+      background: #581c87;
     }
     .nav-pill.emerald.active {
       border-color: #34d399;
@@ -84,26 +86,30 @@
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: calc(100vh - 152px);
-      background: #060307;
-      border: 2.5px solid #b91c1c;
-      border-radius: 14px;
+      max-height: calc(100vh - 148px);
+      background: #0b0e14;
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92), 0 0 46px rgba(185, 28, 28, 0.28);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92), 0 0 40px rgba(245, 158, 11, 0.22);
     }
 
-    .arena-canvas {
+    .gl-canvas, .hud-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       display: block;
     }
+    .hud-canvas {
+      pointer-events: none;
+      z-index: 10;
+    }
 
     .overlay-panel {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 42%, rgba(36, 8, 12, 0.72), rgba(5, 3, 6, 0.91));
+      background: linear-gradient(180deg, rgba(10, 12, 18, 0.62) 0%, rgba(12, 9, 8, 0.84) 100%);
       backdrop-filter: blur(4px);
       display: flex;
       flex-direction: column;
@@ -117,33 +123,36 @@
 
     .title-badge {
       font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(9px, 1.25vw, 13px);
+      font-size: clamp(9px, 1.2vw, 12.5px);
       font-weight: 800;
-      color: #fbbf24;
-      border: 1.5px solid rgba(251, 191, 36, 0.75);
-      background: rgba(28, 12, 4, 0.92);
+      color: #fde68a;
+      border: 1.5px solid rgba(251, 191, 36, 0.8);
+      background: rgba(18, 14, 10, 0.9);
       padding: 4px 14px;
-      border-radius: 999px;
+      border-radius: 4px;
       margin-bottom: 8px;
-      letter-spacing: 1.1px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
     }
     .overlay-title {
-      font-family: 'Cinzel', 'Montserrat', serif;
-      font-size: clamp(19px, 3.6vw, 46px);
-      font-weight: 900;
-      line-height: 1.06;
-      color: #fef2f2;
-      text-shadow: 0 4px 0 #7f1d1d, 0 12px 32px #000;
-      letter-spacing: 1.2px;
+      font-family: 'Anton', 'Oswald', sans-serif;
+      font-size: clamp(22px, 4.1vw, 54px);
+      font-weight: 400;
+      line-height: 1.02;
+      color: #ffffff;
+      text-shadow: 0 4px 0 #111827, 0 8px 28px rgba(0, 0, 0, 0.9);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
     }
     .overlay-sub {
-      font-size: clamp(11px, 1.35vw, 15px);
-      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(10.5px, 1.2vw, 13.5px);
+      font-weight: 700;
       color: #e2e8f0;
-      margin-top: 6px;
-      max-width: 680px;
+      margin-top: 8px;
+      max-width: 700px;
       line-height: 1.45;
+      text-shadow: 0 2px 6px #000;
     }
 
     .pick-row {
@@ -154,29 +163,29 @@
       justify-content: center;
     }
     .pick-card {
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 2px solid #450a0a;
-      background: linear-gradient(145deg, rgba(28, 12, 16, 0.92), rgba(10, 5, 8, 0.96));
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: 2px solid #334155;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(8, 10, 14, 0.95));
       color: #ffffff;
       cursor: pointer;
       text-align: left;
       transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
-      min-width: 210px;
+      min-width: 215px;
     }
     .pick-card.wahyu.selected {
-      border-color: #34d399;
-      box-shadow: 0 0 24px rgba(16, 185, 129, 0.42);
-      background: linear-gradient(145deg, rgba(6, 78, 59, 0.88), rgba(4, 20, 14, 0.96));
+      border-color: #22c55e;
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.45);
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.88), rgba(6, 20, 16, 0.96));
     }
     .pick-card.localhost.selected {
-      border-color: #c084fc;
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.42);
-      background: linear-gradient(145deg, rgba(76, 29, 149, 0.88), rgba(18, 6, 24, 0.96));
+      border-color: #a855f7;
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.45);
+      background: linear-gradient(145deg, rgba(88, 28, 135, 0.88), rgba(20, 8, 30, 0.96));
     }
     .pick-card:hover { transform: translateY(-2px); }
-    .pick-name { font-size: clamp(13px, 1.6vw, 17px); font-weight: 900; }
-    .pick-role { font-family: 'JetBrains Mono', monospace; font-size: clamp(9.5px, 1vw, 11.5px); color: #cbd5e1; margin-top: 2px; }
+    .pick-name { font-family: 'Anton', sans-serif; font-size: clamp(14px, 1.7vw, 20px); letter-spacing: 0.8px; }
+    .pick-role { font-family: 'JetBrains Mono', monospace; font-size: clamp(9.5px, 1vw, 11px); color: #cbd5e1; margin-top: 2px; }
 
     .stage-picker {
       display: flex;
@@ -186,10 +195,10 @@
       justify-content: center;
     }
     .stage-chip {
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(251, 191, 36, 0.35);
-      background: rgba(15, 7, 10, 0.88);
+      padding: 5px 12px;
+      border-radius: 4px;
+      border: 1.5px solid rgba(251, 191, 36, 0.38);
+      background: rgba(12, 16, 23, 0.9);
       color: #e2e8f0;
       font-family: 'JetBrains Mono', monospace;
       font-size: clamp(9.5px, 1.05vw, 11.5px);
@@ -199,28 +208,27 @@
     }
     .stage-chip:hover { border-color: #fbbf24; }
     .stage-chip.selected {
-      border-color: #fbbf24;
-      background: linear-gradient(135deg, #991b1b, #b45309);
-      color: #fef9c3;
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+      border-color: #fef08a;
+      background: linear-gradient(135deg, #d97706, #92400e);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
     }
 
     .start-btn {
       margin-top: 14px;
-      padding: 11px 34px;
-      border-radius: 10px;
+      padding: 10px 38px;
+      border-radius: 5px;
       border: 2px solid #fef08a;
-      background: linear-gradient(135deg, #991b1b, #dc2626);
+      background: linear-gradient(135deg, #16a34a, #15803d);
       color: #ffffff;
-      font-family: 'Cinzel', 'Montserrat', serif;
-      font-size: clamp(14px, 1.9vw, 21px);
-      font-weight: 900;
-      letter-spacing: 1.5px;
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(16px, 2vw, 24px);
+      letter-spacing: 2px;
       cursor: pointer;
-      box-shadow: 0 12px 32px rgba(220, 38, 38, 0.5);
+      box-shadow: 0 10px 30px rgba(22, 163, 74, 0.45);
       transition: transform 0.12s, box-shadow 0.12s;
     }
-    .start-btn:hover { transform: scale(1.05); box-shadow: 0 14px 36px rgba(220, 38, 38, 0.68); }
+    .start-btn:hover { transform: scale(1.05); box-shadow: 0 14px 36px rgba(34, 197, 94, 0.65); }
     .start-btn:active { transform: scale(0.97); }
 
     .controls-wrap {
@@ -230,9 +238,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(20, 8, 10, 0.9);
-      border: 1.5px solid rgba(239, 68, 68, 0.34);
-      border-radius: 14px;
+      background: rgba(11, 14, 20, 0.94);
+      border: 1.5px solid rgba(245, 158, 11, 0.32);
+      border-radius: 10px;
       padding: 8px 12px;
     }
     .touch-cluster {
@@ -245,9 +253,9 @@
       min-width: 48px;
       height: 42px;
       padding: 0 10px;
-      border-radius: 10px;
+      border-radius: 6px;
       border: 1.5px solid #475569;
-      background: linear-gradient(180deg, #1f1720, #0d090e);
+      background: linear-gradient(180deg, #1e293b, #0f172a);
       color: #f8fafc;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
@@ -260,12 +268,12 @@
     .arc-btn:active, .arc-btn.pressed {
       transform: translateY(2px);
       border-color: #fbbf24;
-      background: #7f1d1d;
+      background: #92400e;
     }
-    .arc-btn.atk { border-color: #ef4444; background: linear-gradient(180deg, #b91c1c, #7f1d1d); }
-    .arc-btn.shd { border-color: #34d399; background: linear-gradient(180deg, #047857, #064e3b); }
-    .arc-btn.dsh { border-color: #60a5fa; background: linear-gradient(180deg, #1d4ed8, #1e3a8a); }
-    .arc-btn.ult { border-color: #fbbf24; background: linear-gradient(180deg, #b45309, #78350f); color: #fef08a; }
+    .arc-btn.atk { border-color: #ef4444; background: linear-gradient(180deg, #dc2626, #991b1b); }
+    .arc-btn.shd { border-color: #38bdf8; background: linear-gradient(180deg, #0284c7, #075985); }
+    .arc-btn.dsh { border-color: #22c55e; background: linear-gradient(180deg, #16a34a, #166534); }
+    .arc-btn.ult { border-color: #fbbf24; background: linear-gradient(180deg, #d97706, #92400e); color: #fef9c3; }
     .arc-btn.ult.ready { box-shadow: 0 0 20px rgba(251, 191, 36, 0.95); animation: pulseUlt 0.72s infinite alternate; }
 
     @keyframes pulseUlt {
@@ -288,9 +296,8 @@
       .controls-wrap { flex-wrap: wrap; justify-content: center; }
       .kbd-legend { display: none; }
     }
-
     @media (max-width: 780px) {
-      .stage-frame { max-height: none; border-radius: 10px; }
+      .stage-frame { max-height: none; border-radius: 8px; }
       .controls-wrap { justify-content: center; padding: 8px; gap: 7px; }
       .touch-cluster { justify-content: center; width: 100%; }
       .arc-btn { min-width: 0; height: 42px; padding: 0 6px; font-size: 10.5px; flex: 1; }
@@ -307,7 +314,7 @@
       <a class="nav-pill" href="./index.html">&lt;- Semua Link</a>
       <button type="button" id="modeAiBtn" class="nav-pill active">1P vs AI</button>
       <button type="button" id="mode2pBtn" class="nav-pill purple">2P Local</button>
-      <button type="button" id="quickRestartBtn" class="nav-pill" title="Restart Match">Restart</button>
+      <button type="button" id="quickRestartBtn" class="nav-pill">Restart</button>
     </div>
     <div class="topbar-right">
       <button type="button" id="sfxToggleBtn" class="nav-pill active">SFX: ON</button>
@@ -317,43 +324,44 @@
   </header>
 
   <main class="game-shell">
-    <div class="stage-frame">
-      <canvas id="arenaCanvas" class="arena-canvas" width="1280" height="720"></canvas>
+    <div class="stage-frame" id="stageFrame">
+      <canvas id="threeCanvas" class="gl-canvas"></canvas>
+      <canvas id="hudCanvas" class="hud-canvas" width="1280" height="720"></canvas>
 
       <section id="startOverlay" class="overlay-panel">
-        <div class="title-badge">BEST OF 3 • MORTAL KOMBAT IT PARODY EDITION</div>
+        <div class="title-badge">3D WEBGL PBR • LOS SANTOS ROOFTOP EDITION</div>
         <h1 class="overlay-title">MR. WAHYU 2.0 vs DR. LOCALHOST</h1>
         <p class="overlay-sub">
-          Tumpuk kombo, <strong>DASH</strong> pakai Shift, <strong>DUCK+STRIKE</strong> untuk Uppercut <strong>TOASTY!!</strong>, hajar dengan <strong>X-RAY SKELETON BLOW</strong>, lalu eksekusi <strong>FATALITY!</strong>
+          Duel 3D real-time di atas Helipad Los Santos! Lengkap dengan bayangan matahari, <strong>GTA V Radar Minimap</strong>, <strong>Wanted Stars Combo</strong>, Dash, Uppercut, <strong>X-Ray</strong>, dan <strong>WASTED / FATALITY!</strong>
         </p>
 
         <div class="pick-row" id="pickRow">
           <button type="button" class="pick-card wahyu selected" data-fighter="wahyu">
-            <div class="pick-name" style="color:#34d399;">MR. WAHYU 2.0</div>
-            <div class="pick-role">Hex Parry • Dash • Sovereign Delete</div>
+            <div class="pick-name" style="color:#4ade80;">MR. WAHYU 2.0</div>
+            <div class="pick-role">3D Tactical Armor • Hex Parry • Delete Beam</div>
           </button>
           <button type="button" class="pick-card localhost" data-fighter="localhost">
             <div class="pick-name" style="color:#c084fc;">DR. LOCALHOST</div>
-            <div class="pick-role">Tentakel Whip • 500 Nova • 1% Risk!</div>
+            <div class="pick-role">4 Cyber Tentacles • 500 Monolith • 1% Risk!</div>
           </button>
         </div>
 
         <div class="stage-picker" id="stagePicker" role="group" aria-label="Pilih Arena">
-          <button type="button" class="stage-chip selected" data-stage="pit">1. THE LATVERIA PIT</button>
-          <button type="button" class="stage-chip" data-stage="server">2. SERVER ROOM 00:00</button>
-          <button type="button" class="stage-chip" data-stage="void">3. LOCALHOST:3000 VOID</button>
+          <button type="button" class="stage-chip selected" data-stage="sunset">1. LOS SANTOS SUNSET</button>
+          <button type="button" class="stage-chip" data-stage="night">2. VINEWOOD NIGHT</button>
+          <button type="button" class="stage-chip" data-stage="overpass">3. HIGHWAY OVERPASS</button>
         </div>
 
-        <button type="button" id="startMatchBtn" class="start-btn">FIGHT!</button>
+        <button type="button" id="startMatchBtn" class="start-btn">PLAY</button>
       </section>
 
       <section id="endOverlay" class="overlay-panel hidden">
-        <div class="title-badge" id="endBadge">FATALITY!</div>
+        <div class="title-badge" id="endBadge">MISSION PASSED</div>
         <h2 class="overlay-title" id="endTitle">MR. WAHYU 2.0 WINS!</h2>
-        <p class="overlay-sub" id="endStats">Skor Ronde: 2-0 • Max Combo: 5x • Parry: 3x</p>
+        <p class="overlay-sub" id="endStats">Skor Ronde: 2-0 • Max Combo: 4x • Parry: 2x</p>
         <div class="pick-row">
-          <button type="button" id="rematchBtn" class="start-btn">REMATCH!</button>
-          <button type="button" id="charSelectBtn" class="nav-pill" style="margin-top:14px; padding:11px 20px; font-size:13px;">Pilih Petarung / Arena</button>
+          <button type="button" id="rematchBtn" class="start-btn">REMATCH</button>
+          <button type="button" id="charSelectBtn" class="nav-pill" style="margin-top:14px; padding:11px 20px; font-size:13px;">Pilih Petarung / Kota</button>
         </div>
       </section>
     </div>
@@ -367,7 +375,7 @@
       </div>
 
       <div class="kbd-legend">
-        <strong>P1:</strong> A/D Gerak • W Lompat • S Duck • Shift Dash • J Strike • K Block/Parry • L X-RAY!<br>
+        <strong>P1:</strong> A/D Gerak • W Lompat • S Duck • Shift Dash • J Strike • K Block/Parry • L X-Ray!<br>
         <strong>P2 (2P):</strong> ◀/▶/▲/▼ • RightShift Dash • M / , / . atau Numpad 1 / 2 / 3
       </div>
 
@@ -375,18 +383,19 @@
         <button type="button" class="arc-btn dsh" data-key="dash">DASH</button>
         <button type="button" class="arc-btn atk" data-key="atk">J: STRIKE</button>
         <button type="button" class="arc-btn shd" data-key="shd">K: BLOCK</button>
-        <button type="button" class="arc-btn ult" id="ultTouchBtn" data-key="ult">L: X-RAY</button>
+        <button type="button" class="arc-btn ult" id="ultTouchBtn" data-key="ult">L: SPECIAL</button>
       </div>
     </div>
   </main>
 
+  <script src="./vendor/three.min.js"></script>
   <script>
   (() => {
-    const canvas = document.getElementById("arenaCanvas");
-    const ctx = canvas.getContext("2d");
     const W = 1280;
     const H = 720;
-    const GROUND_Y = 596;
+    const threeCanvas = document.getElementById("threeCanvas");
+    const hudCanvas = document.getElementById("hudCanvas");
+    const hctx = hudCanvas.getContext("2d");
 
     const startOverlay = document.getElementById("startOverlay");
     const endOverlay = document.getElementById("endOverlay");
@@ -397,18 +406,20 @@
 
     let gameMode = "ai";
     let p1Choice = "wahyu";
-    let selectedStage = "pit";
+    let selectedStage = "sunset";
     let sfxEnabled = true;
     let bgmEnabled = true;
     let audioCtx = null;
     let bgmTimer = null;
     let bgmStep = 0;
 
+    // ---------------------------------------------------------
+    // PROCEDURAL WEB AUDIO ENGINE
+    // ---------------------------------------------------------
     function ensureAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
     }
-
     function playNoiseBurst(dur = 0.08, freq = 1400, gainPeak = 0.14) {
       if (!sfxEnabled || !audioCtx) return;
       const now = audioCtx.currentTime;
@@ -421,14 +432,12 @@
       const filter = audioCtx.createBiquadFilter();
       filter.type = "bandpass";
       filter.frequency.setValueAtTime(freq, now);
-      filter.Q.setValueAtTime(1.1, now);
       const g = audioCtx.createGain();
       g.gain.setValueAtTime(gainPeak, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + dur);
       src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
       src.start(now); src.stop(now + dur + 0.01);
     }
-
     function playTone(type, f0, f1, dur, vol, delay = 0) {
       if (!sfxEnabled || !audioCtx) return;
       const now = audioCtx.currentTime + delay;
@@ -442,112 +451,540 @@
       osc.connect(g); g.connect(audioCtx.destination);
       osc.start(now); osc.stop(now + dur + 0.02);
     }
-
     function playSfx(type) {
       if (!sfxEnabled) return;
       try {
         ensureAudio();
         if (type === "gong") {
-          playTone("triangle", 110, 54, 1.05, 0.24);
-          playTone("sine", 164.8, 82, 0.9, 0.14);
-          playTone("sawtooth", 220, 108, 0.5, 0.06);
-          playNoiseBurst(0.28, 600, 0.1);
+          playTone("triangle", 110, 55, 0.9, 0.22);
+          playTone("sine", 220, 110, 0.65, 0.12);
+          playNoiseBurst(0.22, 650, 0.08);
         } else if (type === "laser") {
-          playTone("sawtooth", 680, 130, 0.14, 0.1);
-          playNoiseBurst(0.06, 2200, 0.05);
+          playTone("sawtooth", 700, 140, 0.12, 0.09);
         } else if (type === "dash") {
           playNoiseBurst(0.11, 900, 0.09);
-          playTone("triangle", 320, 110, 0.11, 0.08);
+          playTone("triangle", 340, 120, 0.11, 0.07);
         } else if (type === "parry") {
-          playTone("triangle", 920, 1480, 0.14, 0.15);
-          playTone("sine", 1380, 1840, 0.18, 0.08, 0.03);
+          playTone("triangle", 940, 1520, 0.14, 0.15);
+          playTone("sine", 1420, 1920, 0.16, 0.08, 0.03);
         } else if (type === "hit") {
-          playTone("square", 160, 34, 0.2, 0.16);
-          playNoiseBurst(0.09, 980, 0.14);
+          playTone("square", 150, 34, 0.18, 0.15);
+          playNoiseBurst(0.09, 1000, 0.13);
         } else if (type === "uppercut") {
-          playTone("sawtooth", 140, 420, 0.16, 0.15);
-          playTone("square", 180, 38, 0.26, 0.18, 0.04);
-          playNoiseBurst(0.14, 1600, 0.18);
+          playTone("sawtooth", 140, 440, 0.16, 0.15);
+          playTone("square", 180, 36, 0.24, 0.18, 0.04);
+          playNoiseBurst(0.14, 1500, 0.16);
         } else if (type === "xray") {
-          playTone("sawtooth", 85, 390, 0.24, 0.18);
-          playTone("sine", 110, 32, 0.72, 0.25, 0.05);
-          playNoiseBurst(0.22, 2600, 0.2);
-          playNoiseBurst(0.12, 1800, 0.18, 0.18);
-        } else if (type === "heartbeat") {
-          playTone("sine", 62, 42, 0.16, 0.24);
-          playTone("sine", 54, 38, 0.2, 0.18, 0.18);
-        } else if (type === "finish_him") {
-          playTone("sawtooth", 82, 48, 0.65, 0.16);
-          playTone("sine", 64, 36, 0.85, 0.25);
-        } else if (type === "fatality") {
-          playTone("sawtooth", 146.8, 73.4, 0.9, 0.18);
-          playTone("sawtooth", 174.6, 87.3, 0.9, 0.14);
-          playTone("sine", 73.4, 28, 1.35, 0.28);
-          playNoiseBurst(0.42, 700, 0.22);
+          playTone("sawtooth", 90, 410, 0.25, 0.18);
+          playTone("sine", 110, 30, 0.72, 0.25, 0.05);
+          playNoiseBurst(0.2, 2400, 0.18);
+        } else if (type === "wasted") {
+          playTone("sawtooth", 92, 46, 1.1, 0.2);
+          playTone("sine", 62, 28, 1.4, 0.26);
+          playNoiseBurst(0.35, 500, 0.14);
+        } else if (type === "passed") {
+          playTone("triangle", 392, 392, 0.18, 0.14);
+          playTone("triangle", 493.8, 493.8, 0.18, 0.14, 0.14);
+          playTone("triangle", 587.3, 587.3, 0.45, 0.16, 0.28);
         } else if (type === "powerdown") {
-          playTone("sine", 480, 56, 0.52, 0.18);
-          playTone("triangle", 240, 42, 0.48, 0.12, 0.04);
-        } else if (type === "toasty") {
-          playTone("triangle", 660, 880, 0.08, 0.12);
-          playTone("triangle", 880, 1174, 0.14, 0.14, 0.06);
+          playTone("sine", 460, 52, 0.52, 0.18);
         }
       } catch (e) {}
     }
-
-    // Subtle 130 BPM MK Industrial Synth Bassline
     function startBgmLoop() {
       if (bgmTimer) return;
-      const bassPattern = [55, 55, 65.4, 55, 73.4, 55, 65.4, 49];
+      const bass = [55, 55, 65.4, 55, 73.4, 55, 82.4, 65.4];
       bgmTimer = setInterval(() => {
-        if (!bgmEnabled || !sfxEnabled || !state.running || state.phase === "fatality_fx" || state.xrayTimer > 0) return;
+        if (!bgmEnabled || !sfxEnabled || !state.running || state.phase === "fatality_fx") return;
         try {
           ensureAudio();
-          const note = bassPattern[bgmStep % bassPattern.length];
-          const isBeat = bgmStep % 2 === 0;
-          const isFinish = state.phase === "finish_him";
-          if (isFinish) {
-            if (bgmStep % 4 === 0) playSfx("heartbeat");
-          } else {
-            playTone("sawtooth", note * (isBeat ? 1 : 2), note, 0.14, isBeat ? 0.045 : 0.025);
-            if (bgmStep % 4 === 0) playTone("sine", 95, 36, 0.12, 0.09);
-            if (bgmStep % 2 === 1) playNoiseBurst(0.035, 5200, 0.02);
-          }
+          const n = bass[bgmStep % bass.length];
+          playTone("sawtooth", n, n * 0.98, 0.16, bgmStep % 2 === 0 ? 0.045 : 0.028);
+          if (bgmStep % 4 === 0) playTone("sine", 98, 36, 0.12, 0.085);
+          if (bgmStep % 2 === 1) playNoiseBurst(0.035, 5200, 0.02);
           bgmStep++;
         } catch (e) {}
-      }, 230);
+      }, 235);
     }
 
-    const keys = {
-      p1: { left: false, right: false, down: false, jump: false, atk: false, shd: false, ult: false, dash: false },
-      p2: { left: false, right: false, down: false, jump: false, atk: false, shd: false, ult: false, dash: false },
-    };
+    // ---------------------------------------------------------
+    // THREE.JS 3D REAL-TIME GTA V LOS SANTOS ENGINE
+    // ---------------------------------------------------------
+    const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(W, H, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.ACESFilmicToneMapping !== undefined) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+    }
 
-    const embers = Array.from({ length: 52 }, () => ({
-      x: Math.random() * W,
-      y: Math.random() * GROUND_Y,
-      r: 1.2 + Math.random() * 2.8,
-      vy: -(18 + Math.random() * 44),
-      vx: (Math.random() - 0.5) * 24,
-      col: Math.random() < 0.6 ? "#f97316" : (Math.random() < 0.5 ? "#34d399" : "#ef4444"),
-      alpha: 0.25 + Math.random() * 0.65,
-    }));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 260);
+    camera.position.set(0, 3.1, 15.8);
 
-    const serverLeds = Array.from({ length: 48 }, () => ({
-      x: 70 + Math.floor(Math.random() * 18) * 64,
-      y: 120 + Math.floor(Math.random() * 14) * 32,
-      phase: Math.random() * 6,
-      col: Math.random() < 0.72 ? "#10b981" : (Math.random() < 0.5 ? "#38bdf8" : "#ef4444"),
-    }));
+    // Procedural Concrete Helipad Texture (Albedo + Bump)
+    function makeHelipadTextures() {
+      const c = document.createElement("canvas");
+      c.width = 1024; c.height = 512;
+      const g = c.getContext("2d");
 
-    const voidGlitches = Array.from({ length: 14 }, () => ({
-      x: Math.random() * W,
-      y: 90 + Math.random() * 380,
-      text: ["404", "500", "ERR", "NULL", "1%", "NaN", "FAIL"][Math.floor(Math.random() * 7)],
-      spd: 12 + Math.random() * 22,
-      size: 20 + Math.random() * 34,
-      alpha: 0.08 + Math.random() * 0.16,
-    }));
+      // Gritty asphalt base
+      g.fillStyle = "#3c4149";
+      g.fillRect(0, 0, 1024, 512);
+      for (let i = 0; i < 14000; i++) {
+        const x = Math.random() * 1024;
+        const y = Math.random() * 512;
+        const v = 42 + Math.floor(Math.random() * 44);
+        g.fillStyle = `rgba(${v},${v + 2},${v + 5},0.35)`;
+        g.fillRect(x, y, 2, 2);
+      }
 
+      // Expansion joint seams
+      g.strokeStyle = "rgba(18, 20, 24, 0.55)";
+      g.lineWidth = 3;
+      for (let x = 0; x <= 1024; x += 128) {
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 512); g.stroke();
+      }
+      for (let y = 0; y <= 512; y += 128) {
+        g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke();
+      }
+
+      // Hazard border stripes
+      g.fillStyle = "#f59e0b";
+      g.fillRect(0, 0, 1024, 20);
+      g.fillRect(0, 492, 1024, 20);
+      g.fillStyle = "#18181b";
+      for (let x = -32; x < 1060; x += 48) {
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 22, 0); g.lineTo(x + 12, 20); g.lineTo(x - 10, 20); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(x, 492); g.lineTo(x + 22, 492); g.lineTo(x + 12, 512); g.lineTo(x - 10, 512); g.closePath(); g.fill();
+      }
+
+      // Painted yellow helipad ring & giant H
+      g.strokeStyle = "rgba(250, 204, 21, 0.85)";
+      g.lineWidth = 14;
+      g.beginPath(); g.arc(512, 256, 148, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = "rgba(248, 250, 252, 0.84)";
+      g.fillRect(450, 168, 28, 176);
+      g.fillRect(546, 168, 28, 176);
+      g.fillRect(450, 240, 124, 30);
+
+      // Subtle tire/boot scuff marks
+      g.strokeStyle = "rgba(15, 18, 22, 0.25)";
+      g.lineWidth = 10;
+      g.beginPath(); g.moveTo(160, 260); g.lineTo(860, 252); g.stroke();
+
+      const map = new THREE.CanvasTexture(c);
+      map.anisotropy = 4;
+      return map;
+    }
+
+    function makeSkyscraperTexture(isNight) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 512;
+      const g = c.getContext("2d");
+      g.fillStyle = isNight ? "#0f172a" : "#2d3748";
+      g.fillRect(0, 0, 256, 512);
+      for (let y = 14; y < 500; y += 22) {
+        for (let x = 12; x < 246; x += 26) {
+          const lit = Math.random() < (isNight ? 0.58 : 0.34);
+          if (lit) {
+            g.fillStyle = isNight
+              ? (Math.random() < 0.7 ? "#fde68a" : (Math.random() < 0.5 ? "#38bdf8" : "#f472b6"))
+              : "#fed7aa";
+          } else {
+            g.fillStyle = isNight ? "#1e293b" : "#4a5568";
+          }
+          g.fillRect(x, y, 16, 12);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      return tex;
+    }
+
+    function makeSkyDomeTexture(mode) {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 256;
+      const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 0, 256);
+      if (mode === "sunset") {
+        grad.addColorStop(0, "#1d3557");
+        grad.addColorStop(0.38, "#6d597a");
+        grad.addColorStop(0.68, "#e56b6f");
+        grad.addColorStop(0.86, "#f4a261");
+        grad.addColorStop(1, "#ffd166");
+      } else if (mode === "night") {
+        grad.addColorStop(0, "#030712");
+        grad.addColorStop(0.55, "#111827");
+        grad.addColorStop(0.85, "#3b0764");
+        grad.addColorStop(1, "#1e1b4b");
+      } else {
+        grad.addColorStop(0, "#0f172a");
+        grad.addColorStop(0.45, "#334155");
+        grad.addColorStop(0.8, "#c2410c");
+        grad.addColorStop(1, "#fdba74");
+      }
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 256);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeCoreBadgeTexture(text, bgColor, rimColor) {
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      const g = c.getContext("2d");
+      g.fillStyle = bgColor;
+      g.fillRect(0, 0, 128, 128);
+      g.strokeStyle = rimColor;
+      g.lineWidth = 10;
+      g.strokeRect(8, 8, 112, 112);
+      g.fillStyle = "#ffffff";
+      g.font = "900 42px 'JetBrains Mono', monospace";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(text, 64, 68);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Scene Lighting Rig
+    const hemiLight = new THREE.HemisphereLight(0xffeed4, 0x262936, 0.85);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffb870, 1.9);
+    sunLight.position.set(16, 18, -14);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 65;
+    sunLight.shadow.camera.left = -16;
+    sunLight.shadow.camera.right = 16;
+    sunLight.shadow.camera.top = 12;
+    sunLight.shadow.camera.bottom = -6;
+    scene.add(sunLight);
+
+    const rimLightL = new THREE.DirectionalLight(0x34d399, 0.55);
+    rimLightL.position.set(-14, 7, 10);
+    scene.add(rimLightL);
+
+    const rimLightR = new THREE.DirectionalLight(0xf43f5e, 0.55);
+    rimLightR.position.set(14, 7, 10);
+    scene.add(rimLightR);
+
+    // Sky Dome + Sun Disc
+    const skyGeo = new THREE.SphereGeometry(140, 24, 16);
+    const skyMat = new THREE.MeshBasicMaterial({ map: makeSkyDomeTexture("sunset"), side: THREE.BackSide, fog: false });
+    const skyDome = new THREE.Mesh(skyGeo, skyMat);
+    scene.add(skyDome);
+
+    const sunDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(10, 32),
+      new THREE.MeshBasicMaterial({ color: 0xffe4a1, fog: false })
+    );
+    sunDisc.position.set(22, 16, -98);
+    scene.add(sunDisc);
+
+    // Rooftop Helipad Floor (Top face = H painting, sides = weathered concrete)
+    const helipadTex = makeHelipadTextures();
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: helipadTex,
+      roughness: 0.72,
+      metalness: 0.14,
+    });
+    const concreteSideMat = new THREE.MeshStandardMaterial({
+      color: 0x2c323b,
+      roughness: 0.85,
+      metalness: 0.1,
+    });
+    const floorMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(24, 1.6, 11),
+      [concreteSideMat, concreteSideMat, floorMat, concreteSideMat, concreteSideMat, concreteSideMat]
+    );
+    floorMesh.position.set(0, -0.8, 0);
+    floorMesh.receiveShadow = true;
+    scene.add(floorMesh);
+
+    // Concrete Side Parapet / Steel Guardrail
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.75, roughness: 0.35 });
+    const backRail = new THREE.Mesh(new THREE.BoxGeometry(24, 0.12, 0.14), railMat);
+    backRail.position.set(0, 1.0, -5.2);
+    scene.add(backRail);
+    for (let px = -11; px <= 11; px += 3.66) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.05, 0.14), railMat);
+      post.position.set(px, 0.5, -5.2);
+      post.castShadow = true;
+      scene.add(post);
+    }
+
+    // Floodlight Towers (Left & Right corners)
+    [-10.8, 10.8].forEach((tx, idx) => {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 6.2, 8), railMat);
+      pole.position.set(tx, 3.1, -4.6);
+      scene.add(pole);
+      const lamp = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.42, 0.36),
+        new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x6ee7b7 : 0xfda4af })
+      );
+      lamp.position.set(tx, 6.2, -4.5);
+      lamp.rotation.x = 0.4;
+      scene.add(lamp);
+    });
+
+    // Los Santos Skyline Group (Rebuilt per stage)
+    const cityGroup = new THREE.Group();
+    scene.add(cityGroup);
+    const beacons = [];
+    const trafficLights = [];
+
+    function buildCityForStage(mode) {
+      while (cityGroup.children.length) cityGroup.remove(cityGroup.children[0]);
+      beacons.length = 0;
+      trafficLights.length = 0;
+
+      const isNight = mode === "night";
+      skyMat.map = makeSkyDomeTexture(mode);
+      skyMat.needsUpdate = true;
+
+      if (mode === "sunset") {
+        scene.fog = new THREE.FogExp2(0xd98a5f, 0.0115);
+        sunLight.color.setHex(0xffc278);
+        sunLight.intensity = 2.0;
+        hemiLight.color.setHex(0xffe9c7);
+        hemiLight.groundColor.setHex(0x2a2430);
+        hemiLight.intensity = 0.9;
+        sunDisc.visible = true;
+        sunDisc.position.set(22, 16, -98);
+        sunDisc.material.color.setHex(0xffe8a3);
+        floorMat.roughness = 0.68;
+      } else if (mode === "night") {
+        scene.fog = new THREE.FogExp2(0x130d24, 0.014);
+        sunLight.color.setHex(0x818cf8);
+        sunLight.intensity = 0.95;
+        hemiLight.color.setHex(0x6366f1);
+        hemiLight.groundColor.setHex(0x18181b);
+        hemiLight.intensity = 0.72;
+        sunDisc.visible = true;
+        sunDisc.position.set(-24, 24, -100);
+        sunDisc.material.color.setHex(0xe2e8f0);
+        floorMat.roughness = 0.34; // Rain-slick wet concrete!
+      } else {
+        scene.fog = new THREE.FogExp2(0x9a4a24, 0.0125);
+        sunLight.color.setHex(0xfb923c);
+        sunLight.intensity = 1.65;
+        hemiLight.color.setHex(0xfed7aa);
+        hemiLight.groundColor.setHex(0x1e293b);
+        hemiLight.intensity = 0.85;
+        sunDisc.visible = true;
+        sunDisc.position.set(0, 9, -98);
+        sunDisc.material.color.setHex(0xfdba74);
+        floorMat.roughness = 0.62;
+      }
+
+      const bTex = makeSkyscraperTexture(isNight);
+      const bMat = new THREE.MeshStandardMaterial({
+        map: bTex,
+        emissiveMap: bTex,
+        emissive: isNight ? new THREE.Color(0x93c5fd) : new THREE.Color(0x553311),
+        emissiveIntensity: isNight ? 0.52 : 0.2,
+        roughness: 0.4,
+        metalness: 0.65,
+      });
+
+      // Skyscrapers arranged in dramatic Los Santos horizon arc
+      const layouts = [
+        [-32, -26, 8, 28, 8], [-22, -30, 7, 36, 7], [-12, -28, 9, 24, 8],
+        [-2, -36, 10, 44, 10], [10, -28, 8, 30, 8], [21, -32, 9, 39, 9],
+        [33, -26, 8, 25, 8], [-42, -38, 11, 22, 10], [44, -36, 11, 28, 10],
+        [-18, -48, 10, 48, 10], [16, -50, 11, 52, 11],
+      ];
+      layouts.forEach(([x, z, w, h, d], idx) => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bMat);
+        b.position.set(x, h / 2 - 22, z);
+        cityGroup.add(b);
+        if (idx % 2 === 0) {
+          const beacon = new THREE.Mesh(
+            new THREE.SphereGeometry(0.32, 8, 8),
+            new THREE.MeshBasicMaterial({ color: 0xef4444 })
+          );
+          beacon.position.set(x, h - 21.5, z);
+          cityGroup.add(beacon);
+          beacons.push(beacon);
+        }
+      });
+
+      // Distant Freeway Headlights streaking horizontally below rooftop
+      for (let i = 0; i < 16; i++) {
+        const isRed = i % 2 === 0;
+        const streak = new THREE.Mesh(
+          new THREE.BoxGeometry(1.8, 0.14, 0.18),
+          new THREE.MeshBasicMaterial({ color: isRed ? 0xef4444 : 0xfef08a })
+        );
+        streak.position.set(-40 + Math.random() * 80, -4.5 + (i % 3) * 0.6, -12 - (i % 2) * 3);
+        streak.userData.spd = (isRed ? -1 : 1) * (8 + Math.random() * 10);
+        cityGroup.add(streak);
+        trafficLights.push(streak);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 3D ARTICULATED PBR FIGHTERS
+    // ---------------------------------------------------------
+    function createFighterMesh(id) {
+      const root = new THREE.Group();
+      const body = new THREE.Group();
+      root.add(body);
+
+      const isWahyu = id === "wahyu";
+      const armorMat = new THREE.MeshStandardMaterial({
+        color: isWahyu ? 0x263344 : 0x2a183b,
+        metalness: 0.72,
+        roughness: 0.28,
+      });
+      const darkMat = new THREE.MeshStandardMaterial({
+        color: isWahyu ? 0x0f172a : 0x12091c,
+        metalness: 0.4,
+        roughness: 0.55,
+      });
+      const silverMat = new THREE.MeshStandardMaterial({
+        color: 0xdbeafe,
+        metalness: 0.88,
+        roughness: 0.18,
+      });
+      const glowColor = isWahyu ? 0x10b981 : 0xef4444;
+      const coreBadge = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.46, 0.14),
+        new THREE.MeshBasicMaterial({ map: makeCoreBadgeTexture(isWahyu ? "</>" : "500", isWahyu ? "#022c22" : "#450a0a", isWahyu ? "#34d399" : "#f87171") })
+      );
+
+      // Legs
+      const legGeo = new THREE.BoxGeometry(0.32, 1.15, 0.36);
+      const legL = new THREE.Mesh(legGeo, darkMat); legL.position.set(-0.24, 0.62, 0); legL.castShadow = true;
+      const legR = new THREE.Mesh(legGeo, darkMat); legR.position.set(0.24, 0.62, 0); legR.castShadow = true;
+      const bootGeo = new THREE.BoxGeometry(0.38, 0.24, 0.56);
+      const bootL = new THREE.Mesh(bootGeo, new THREE.MeshStandardMaterial({ color: 0x090b10, metalness: 0.5, roughness: 0.4 }));
+      bootL.position.set(0, -0.5, 0.1);
+      const bootR = bootL.clone();
+      legL.add(bootL); legR.add(bootR);
+      body.add(legL, legR);
+
+      // Torso Armor
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.28, 0.54), armorMat);
+      torso.position.set(0, 1.78, 0); torso.castShadow = true;
+      body.add(torso);
+      coreBadge.position.set(0, 1.88, 0.28);
+      body.add(coreBadge);
+
+      // Pauldrons
+      const shGeo = new THREE.SphereGeometry(0.34, 14, 10);
+      const shL = new THREE.Mesh(shGeo, armorMat); shL.position.set(-0.62, 2.28, 0); shL.scale.set(1, 0.72, 1); shL.castShadow = true;
+      const shR = shL.clone(); shR.position.x = 0.62;
+      body.add(shL, shR);
+
+      // Billowing Cape
+      const cape = new THREE.Mesh(
+        new THREE.BoxGeometry(1.18, 1.85, 0.08),
+        new THREE.MeshStandardMaterial({ color: isWahyu ? 0x065f46 : 0x4c1d95, roughness: 0.7, metalness: 0.1 })
+      );
+      cape.position.set(0, 1.46, -0.34);
+      cape.rotation.x = 0.14;
+      cape.castShadow = true;
+      body.add(cape);
+
+      // Arms
+      const armGeo = new THREE.BoxGeometry(0.28, 0.96, 0.28);
+      const armL = new THREE.Mesh(armGeo, darkMat); armL.position.set(-0.68, 1.75, 0.08); armL.castShadow = true;
+      const armR = new THREE.Mesh(armGeo, isWahyu ? silverMat : armorMat); armR.position.set(0.68, 1.75, 0.12); armR.castShadow = true;
+      const fistR = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), isWahyu ? new THREE.MeshBasicMaterial({ color: 0x6ee7b7 }) : new THREE.MeshBasicMaterial({ color: 0xf87171 }));
+      fistR.position.set(0, -0.52, 0.06);
+      armR.add(fistR);
+      body.add(armL, armR);
+
+      // Head + Mask/Crown
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 2.74, 0);
+      body.add(headGroup);
+
+      const skull = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.68, 0.64), isWahyu ? silverMat : darkMat);
+      skull.castShadow = true;
+      headGroup.add(skull);
+
+      if (isWahyu) {
+        const hood = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 12), darkMat);
+        hood.position.set(0, 0.1, -0.06);
+        headGroup.add(hood);
+        const eyeGeo = new THREE.BoxGeometry(0.18, 0.08, 0.1);
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+        const eL = new THREE.Mesh(eyeGeo, eyeMat); eL.position.set(-0.14, 0.06, 0.31);
+        const eR = new THREE.Mesh(eyeGeo, eyeMat); eR.position.set(0.14, 0.06, 0.31);
+        headGroup.add(eL, eR);
+      } else {
+        // Iron Crown + Asymmetric Glowing Eyes + 4 Mechanical Tentacles
+        const crown = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.42, 5), silverMat);
+        crown.position.set(0, 0.54, 0);
+        headGroup.add(crown);
+        const eL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), new THREE.MeshBasicMaterial({ color: 0xc084fc }));
+        eL.position.set(-0.16, 0.08, 0.32);
+        const eR = new THREE.Mesh(new THREE.SphereGeometry(0.145, 10, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        eR.position.set(0.17, 0.1, 0.32);
+        headGroup.add(eL, eR);
+
+        const tentacles = [];
+        [[-0.55, 2.35, 0xa855f7], [-0.5, 1.55, 0xef4444], [0.55, 2.35, 0xf59e0b], [0.5, 1.55, 0x7e22ce]].forEach(([tx, ty, col]) => {
+          const t = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.7, 8), new THREE.MeshStandardMaterial({ color: col, metalness: 0.65, roughness: 0.3 }));
+          t.position.set(tx * 1.4, ty, -0.45);
+          t.rotation.z = tx < 0 ? 0.8 : -0.8;
+          t.rotation.x = -0.3;
+          body.add(t);
+          tentacles.push(t);
+        });
+        root.userData.tentacles = tentacles;
+      }
+
+      // 3D Energy Shield Dome (toggled when blocking)
+      const shieldMesh = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.9, 1),
+        new THREE.MeshBasicMaterial({ color: isWahyu ? 0x34d399 : 0xc084fc, transparent: true, opacity: 0.28, wireframe: true })
+      );
+      shieldMesh.position.set(0, 1.65, 0);
+      shieldMesh.visible = false;
+      root.add(shieldMesh);
+
+      // Subtle Ground Point Glow
+      const auraLight = new THREE.PointLight(glowColor, 1.1, 5.5);
+      auraLight.position.set(0, 1.8, 1.0);
+      root.add(auraLight);
+
+      root.userData = { ...root.userData, body, legL, legR, armL, armR, cape, shieldMesh, headGroup, armorMat, auraLight };
+      scene.add(root);
+      return root;
+    }
+
+    const meshP1 = createFighterMesh("wahyu");
+    const meshP2 = createFighterMesh("localhost");
+
+    // Dynamic 3D Fatality Props
+    const deleteBeam = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.3, 1.3, 30, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+    );
+    deleteBeam.visible = false;
+    scene.add(deleteBeam);
+
+    const monolith500 = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 3.2, 3.2),
+      new THREE.MeshStandardMaterial({
+        map: makeCoreBadgeTexture("500", "#7f1d1d", "#ef4444"),
+        emissive: 0x991b1b,
+        emissiveIntensity: 0.65,
+      })
+    );
+    monolith500.visible = false;
+    scene.add(monolith500);
+
+    // ---------------------------------------------------------
+    // GAME STATE & SIMULATION (World coords: X in [-9.2, 9.2], Y >= 0)
+    // ---------------------------------------------------------
     const state = {
       running: false,
       phase: "idle", // "idle" | "fight" | "round_end" | "finish_him" | "fatality_fx" | "over"
@@ -558,231 +995,121 @@
       finishTimer: 0,
       finishVictimIsP1: false,
       fatalityTimer: 0,
-      fatalityKind: "", // "wahyu_beam" | "localhost_monolith"
-      fatalityTargetX: W / 2,
+      fatalityKind: "",
+      fatalityTargetX: 0,
       xrayTimer: 0,
-      xrayVictim: null,
       hitStop: 0,
       time: 0,
       matchClock: 60,
       shake: 0,
       flash: 0,
       flashColor: "#ffffff",
-      camX: W / 2,
-      camY: H / 2,
-      camZoom: 1,
       p1: null,
       p2: null,
       bolts: [],
-      particles: [],
-      rings: [],
-      decals: [],
-      afterimages: [],
+      sparks: [],
       popups: [],
       bannerText: "",
       bannerSub: "",
       bannerColor: "#fbbf24",
       bannerTimer: 0,
       bannerMax: 1.6,
-      toastyTimer: 0,
-      toastyText: "TOASTY!!",
       parryCountP1: 0,
       maxComboP1: 0,
       finishPendingWinner: null,
+    };
+
+    const keys = {
+      p1: { left: false, right: false, down: false, jump: false, atk: false, shd: false, ult: false, dash: false },
+      p2: { left: false, right: false, down: false, jump: false, atk: false, shd: false, ult: false, dash: false },
     };
 
     function makeFighter(id, x, facing) {
       return {
         id,
         name: id === "wahyu" ? "MR. WAHYU 2.0" : "DR. LOCALHOST",
-        x,
-        y: GROUND_Y,
-        vx: 0,
-        vy: 0,
-        facing,
-        hp: 100,
-        hpTrail: 100,
-        meter: 35,
-        combo: 0,
-        comboTimer: 0,
-        atkCd: 0,
-        dashCd: 0,
-        dashTimer: 0,
-        shdActive: 0,
-        shdCd: 0,
-        hurtTimer: 0,
-        hitFlash: 0,
-        stunTimer: 0,
-        atkPose: 0,
-        uppercutPose: 0,
-        crouching: false,
-        squash: 1,
-        koDown: false,
-        animPhase: Math.random() * 6,
+        x, y: 0, vx: 0, vy: 0, facing,
+        hp: 100, hpTrail: 100, meter: 40,
+        combo: 0, comboTimer: 0,
+        atkCd: 0, dashCd: 0, dashTimer: 0,
+        shdActive: 0, shdCd: 0,
+        hurtTimer: 0, hitFlash: 0, stunTimer: 0,
+        atkPose: 0, uppercutPose: 0, crouching: false, koDown: false,
       };
     }
 
     function setBanner(text, color = "#fbbf24", dur = 1.6, sub = "") {
-      state.bannerText = text;
-      state.bannerSub = sub;
-      state.bannerColor = color;
-      state.bannerTimer = dur;
-      state.bannerMax = dur;
+      state.bannerText = text; state.bannerSub = sub; state.bannerColor = color;
+      state.bannerTimer = dur; state.bannerMax = dur;
     }
 
-    function triggerToasty(text = "TOASTY!!") {
-      state.toastyText = text;
-      state.toastyTimer = 1.25;
-      playSfx("toasty");
+    function addPopup(wx, wy, text, color = "#ffffff", size = 30) {
+      state.popups.push({ wx, wy, text, color, size, life: 1.0 });
     }
 
-    function spawnRing(x, y, color, maxR = 110) {
-      state.rings.push({ x, y, r: 12, maxR, color, life: 0.36, maxLife: 0.36 });
-    }
-
-    function spawnSparks(x, y, color, count = 18, speed = 380, crimsonMix = false) {
+    function spawnSparks3D(x, y, colorHex, count = 18) {
       for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = (0.35 + Math.random() * 0.9) * speed;
-        const c = crimsonMix && i % 2 === 0 ? "#dc2626" : color;
-        state.particles.push({
-          x, y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 120,
-          r: 2.2 + Math.random() * 4.2,
-          color: c,
-          life: 0.4 + Math.random() * 0.45,
-          maxLife: 0.85,
-          gravity: 920,
-          char: null,
-        });
-      }
-      if (state.decals.length > 42) state.decals.shift();
-      state.decals.push({
-        x: x + (Math.random() - 0.5) * 32,
-        y: GROUND_Y + 4 + Math.random() * 14,
-        rx: 10 + Math.random() * 18,
-        ry: 3 + Math.random() * 4,
-        color: crimsonMix ? "rgba(185, 28, 28, 0.5)" : color + "66",
-      });
-    }
-
-    function spawnCodeShards(x, y, color, count = 24) {
-      const chars = ["0", "1", "</>", "OK", "rm", "ERR"];
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 140 + Math.random() * 420;
-        state.particles.push({
-          x, y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 200,
-          r: 14 + Math.random() * 8,
-          color,
-          life: 0.8 + Math.random() * 0.8,
-          maxLife: 1.6,
-          gravity: 540,
-          char: chars[i % chars.length],
-        });
+        const m = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.14, 0.14),
+          new THREE.MeshBasicMaterial({ color: colorHex })
+        );
+        m.position.set(x, y, (Math.random() - 0.5) * 0.6);
+        m.userData = {
+          vx: (Math.random() - 0.5) * 11,
+          vy: 2 + Math.random() * 7,
+          vz: (Math.random() - 0.5) * 6,
+          life: 0.45 + Math.random() * 0.35,
+        };
+        scene.add(m);
+        state.sparks.push(m);
       }
     }
 
-    function spawnDust(x, y, count = 7) {
-      for (let i = 0; i < count; i++) {
-        state.particles.push({
-          x: x + (Math.random() - 0.5) * 52,
-          y: y - 4,
-          vx: (Math.random() - 0.5) * 165,
-          vy: -(25 + Math.random() * 68),
-          r: 4 + Math.random() * 6,
-          color: "rgba(148, 163, 184, 0.48)",
-          life: 0.4,
-          maxLife: 0.4,
-          gravity: -15,
-          char: null,
-        });
-      }
+    function syncMeshAssignments() {
+      // Rebuild meshes only if fighter identity changed
+      scene.remove(meshP1); scene.remove(meshP2);
     }
 
-    function addPopup(x, y, text, color = "#ffffff", size = 28) {
-      state.popups.push({ x, y, text, color, size, life: 1.0, vy: -62 });
+    let activeMesh1 = meshP1;
+    let activeMesh2 = meshP2;
+
+    function rebuildFighterMeshes() {
+      if (activeMesh1) scene.remove(activeMesh1);
+      if (activeMesh2) scene.remove(activeMesh2);
+      activeMesh1 = createFighterMesh(p1Choice);
+      activeMesh2 = createFighterMesh(p1Choice === "wahyu" ? "localhost" : "wahyu");
     }
 
     function startRound(roundNum, keepMeters = false) {
       const p2Choice = p1Choice === "wahyu" ? "localhost" : "wahyu";
-      const prevM1 = keepMeters && state.p1 ? Math.max(35, state.p1.meter) : 35;
-      const prevM2 = keepMeters && state.p2 ? Math.max(35, state.p2.meter) : 35;
+      const prevM1 = keepMeters && state.p1 ? Math.max(40, state.p1.meter) : 40;
+      const prevM2 = keepMeters && state.p2 ? Math.max(40, state.p2.meter) : 40;
       state.round = roundNum;
-      state.p1 = makeFighter(p1Choice, 280, 1);
-      state.p2 = makeFighter(p2Choice, W - 280, -1);
-      state.p1.meter = prevM1;
-      state.p2.meter = prevM2;
+      state.p1 = makeFighter(p1Choice, -4.6, 1);
+      state.p2 = makeFighter(p2Choice, 4.6, -1);
+      state.p1.meter = prevM1; state.p2.meter = prevM2;
+      state.bolts.forEach((b) => scene.remove(b.mesh));
       state.bolts = [];
-      state.particles = [];
-      state.rings = [];
-      state.afterimages = [];
       state.popups = [];
       state.matchClock = 60;
-      state.shake = 0;
-      state.flash = 0;
-      state.hitStop = 0;
-      state.xrayTimer = 0;
-      state.xrayVictim = null;
-      state.fatalityKind = "";
+      state.shake = 0; state.flash = 0; state.hitStop = 0; state.xrayTimer = 0;
+      state.fatalityKind = ""; deleteBeam.visible = false; monolith500.visible = false;
       state.phase = "fight";
-      state.finishTimer = 0;
-      state.fatalityTimer = 0;
-      state.camZoom = 1;
-      const title = roundNum === 3 ? "FINAL ROUND..." : `ROUND ${roundNum}...`;
-      setBanner(title, "#fbbf24", 1.55, "FIGHT!");
+      setBanner(roundNum === 3 ? "FINAL ROUND" : `ROUND ${roundNum}`, "#fbbf24", 1.5, "FIGHT!");
       playSfx("gong");
     }
 
     function resetMatch() {
       ensureAudio();
-      state.p1Wins = 0;
-      state.p2Wins = 0;
-      state.decals = [];
-      state.parryCountP1 = 0;
-      state.maxComboP1 = 0;
-      state.time = 0;
-      state.running = true;
+      buildCityForStage(selectedStage);
+      rebuildFighterMeshes();
+      state.p1Wins = 0; state.p2Wins = 0;
+      state.parryCountP1 = 0; state.maxComboP1 = 0;
+      state.time = 0; state.running = true;
       startOverlay.classList.add("hidden");
       endOverlay.classList.add("hidden");
       startRound(1, false);
       startBgmLoop();
-    }
-
-    function triggerDash(f, dir) {
-      if (f.dashCd > 0 || f.stunTimer > 0 || f.koDown) return;
-      f.dashCd = 0.72;
-      f.dashTimer = 0.16;
-      f.vx = dir * 920;
-      spawnDust(f.x, GROUND_Y, 6);
-      playSfx("dash");
-    }
-
-    function triggerFatality(winner, loser, isP1Win) {
-      state.phase = "fatality_fx";
-      state.fatalityTimer = 2.4;
-      state.fatalityTargetX = loser.x;
-      state.fatalityKind = winner.id === "wahyu" ? "wahyu_beam" : "localhost_monolith";
-      state.shake = 26;
-      state.flash = 0.45;
-      state.flashColor = winner.id === "wahyu" ? "#34d399" : "#ef4444";
-      winner.atkPose = 1.0;
-      loser.hp = 0;
-      loser.koDown = true;
-      loser.hitFlash = 0.25;
-      loser.vx = winner.facing * 260;
-      loser.vy = -460;
-      spawnRing(loser.x, loser.y - 120, winner.id === "wahyu" ? "#34d399" : "#c084fc", 220);
-      spawnSparks(loser.x, loser.y - 120, winner.id === "wahyu" ? "#34d399" : "#c084fc", 56, 560, true);
-      spawnCodeShards(loser.x, loser.y - 120, winner.id === "wahyu" ? "#6ee7b7" : "#f87171", 28);
-      const fatSub = winner.id === "wahyu" ? "SOVEREIGN DELETE (rm -rf /localhost)" : "500 INTERNAL ERROR APOCALYPSE";
-      setBanner("FATALITY!", "#ef4444", 2.5, fatSub);
-      playSfx("fatality");
-      const flawless = winner.hp >= 98;
-      state.finishPendingWinner = { winner, isP1Win, badge: flawless ? "FLAWLESS FATALITY!" : "FATALITY!" };
     }
 
     function fireAttack(f, opponent, isP1) {
@@ -793,66 +1120,57 @@
         return;
       }
       if (f.atkCd > 0 || f.stunTimer > 0 || f.shdActive > 0) return;
-      f.atkCd = 0.36;
-      f.atkPose = 0.28;
+      f.atkCd = 0.36; f.atkPose = 0.3;
 
       const dist = Math.abs(f.x - opponent.x);
-      // Close-range or crouch MK UPPERCUT!
-      if ((dist < 155 || (f.crouching && dist < 190)) && Math.abs(f.y - opponent.y) < 105) {
-        f.uppercutPose = 0.4;
-        f.crouching = false;
+      if (dist < 2.65 && Math.abs(f.y - opponent.y) < 1.8) {
+        f.uppercutPose = 0.42; f.crouching = false;
         if (opponent.shdActive > 0) {
           playSfx("parry");
-          addPopup(opponent.x, opponent.y - 210, "BLOCKED!", "#34d399", 26);
-          spawnSparks(opponent.x, opponent.y - 130, "#fbbf24", 12, 240);
-          spawnRing(opponent.x, opponent.y - 120, "#34d399", 72);
+          addPopup(opponent.x, opponent.y + 3.4, "BLOCKED!", "#38bdf8", 28);
+          spawnSparks3D(opponent.x, opponent.y + 1.8, 0x38bdf8, 10);
           return;
         }
-        const dmg = 16;
-        opponent.hp = Math.max(0, opponent.hp - dmg);
-        opponent.hurtTimer = 0.42;
-        opponent.hitFlash = 0.11;
-        opponent.vy = -590;
-        opponent.vx = f.facing * 260;
-        f.combo++; f.comboTimer = 2.2;
+        opponent.hp = Math.max(0, opponent.hp - 16);
+        opponent.hurtTimer = 0.4; opponent.hitFlash = 0.14;
+        opponent.vy = 9.5; opponent.vx = f.facing * 4.5;
+        f.combo++; f.comboTimer = 2.4;
         if (isP1 && f.combo > state.maxComboP1) state.maxComboP1 = f.combo;
         f.meter = Math.min(100, f.meter + 24);
         opponent.meter = Math.min(100, opponent.meter + 12);
-        state.shake = 16;
-        state.hitStop = 0.068;
-        spawnRing(opponent.x, opponent.y - 140, "#fbbf24", 130);
-        spawnSparks(opponent.x, opponent.y - 150, "#f59e0b", 26, 400, true);
+        state.shake = 0.52; state.hitStop = 0.06;
+        spawnSparks3D(opponent.x, opponent.y + 2.0, 0xfbbf24, 22);
         playSfx("uppercut");
-        addPopup(opponent.x, opponent.y - 225, f.combo >= 2 ? `UPPERCUT ${f.combo}x!` : "UPPERCUT!", "#fbbf24", 32);
-        if (f.combo >= 2 || Math.random() < 0.55) triggerToasty(f.id === "wahyu" ? "DEPLOY!!" : "TOASTY!!");
+        addPopup(opponent.x, opponent.y + 3.6, f.combo >= 2 ? `UPPERCUT ${f.combo}x!` : "UPPERCUT!", "#fbbf24", 34);
         return;
       }
 
       playSfx("laser");
       const isWahyu = f.id === "wahyu";
-      const bx = f.x + f.facing * 72;
-      const by = f.crouching ? f.y - 96 : f.y - 144;
-      spawnSparks(bx, by, isWahyu ? "#6ee7b7" : "#f87171", 8, 190);
+      const col = isWahyu ? 0x34d399 : 0xef4444;
+      const bMesh = new THREE.Group();
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55 }));
+      const pl = new THREE.PointLight(col, 2.2, 6);
+      bMesh.add(core, halo, pl);
+      const bx = f.x + f.facing * 1.15;
+      const by = f.crouching ? f.y + 1.1 : f.y + 1.95;
+      bMesh.position.set(bx, by, 0);
+      scene.add(bMesh);
       state.bolts.push({
+        mesh: bMesh,
         ownerIsP1: isP1,
         kind: "normal",
-        x: bx,
-        y: by,
-        vx: f.facing * (isWahyu ? 870 : 720),
-        vy: 0,
-        r: isWahyu ? 13 : 16,
+        x: bx, y: by,
+        vx: f.facing * (isWahyu ? 15.5 : 13.0),
         dmg: isWahyu ? 10 : 11,
-        label: isWahyu ? (f.crouching ? "LOW 0ms" : "0ms") : (f.crouching ? "LAG 500" : "500 ERR"),
-        color: isWahyu ? "#34d399" : "#ef4444",
-        trail: [],
+        colorHex: col,
       });
     }
 
     function triggerShield(f) {
-      if (state.phase !== "fight") return;
-      if (f.shdCd > 0 || f.stunTimer > 0) return;
-      f.shdActive = 0.56;
-      f.shdCd = 1.05;
+      if (state.phase !== "fight" || f.shdCd > 0 || f.stunTimer > 0) return;
+      f.shdActive = 0.58; f.shdCd = 1.05;
       playSfx("parry");
     }
 
@@ -864,67 +1182,60 @@
         return;
       }
       if (f.meter < 100 || f.stunTimer > 0) return;
-      f.meter = 0;
-      f.atkPose = 0.55;
-
-      // Dr. Localhost 22% Powerbank 1% comedy fail!
+      f.meter = 0; f.atkPose = 0.55;
       if (f.id === "localhost" && Math.random() < 0.22) {
-        f.stunTimer = 1.65;
-        f.hp = Math.max(1, f.hp - 5);
-        state.shake = 12;
-        spawnSparks(f.x, f.y - 140, "#ef4444", 24, 280, true);
-        addPopup(f.x, f.y - 245, "POWERBANK 1% MATI!!", "#fca5a5", 32);
-        playSfx("powerdown");
-        return;
+        f.stunTimer = 1.5; f.hp = Math.max(1, f.hp - 5);
+        state.shake = 0.45; spawnSparks3D(f.x, f.y + 2.0, 0xef4444, 22);
+        addPopup(f.x, f.y + 3.7, "POWERBANK 1% MATI!!", "#fca5a5", 30);
+        playSfx("powerdown"); return;
       }
-
       playSfx("xray");
-      state.shake = 22;
-      state.flash = 0.28;
-      state.flashColor = "#a5f3fc";
-      state.xrayTimer = 0.95;
-      state.xrayVictim = opponent;
-      spawnRing(f.x, f.y - 130, f.id === "wahyu" ? "#34d399" : "#c084fc", 180);
+      state.shake = 0.65; state.xrayTimer = 0.85; state.flash = 0.25; state.flashColor = "#38bdf8";
+      addPopup(f.x, f.y + 3.8, f.id === "wahyu" ? "SPECIAL: SOVEREIGN BLOW!" : "SPECIAL: FORCE-PUSH!", "#fde047", 32);
+      [-0.45, 0, 0.45].forEach((dy) => {
+        const col = f.id === "wahyu" ? 0x34d399 : 0xc084fc;
+        const bMesh = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 12), new THREE.MeshBasicMaterial({ color: col }));
+        const pl = new THREE.PointLight(col, 2.5, 7); bMesh.add(pl);
+        bMesh.position.set(f.x + f.facing * 1.2, f.y + 1.9 + dy, 0);
+        scene.add(bMesh);
+        state.bolts.push({ mesh: bMesh, ownerIsP1: isP1, kind: "ulti", x: bMesh.position.x, y: bMesh.position.y, vx: f.facing * 18.5, dmg: 12, colorHex: col });
+      });
+    }
 
-      if (f.id === "wahyu") {
-        addPopup(f.x, f.y - 255, "X-RAY: SOVEREIGN BLOW!", "#34d399", 30);
-        [-28, 0, 28].forEach((dy, idx) => {
-          state.bolts.push({
-            ownerIsP1: isP1,
-            kind: "ulti",
-            x: f.x + f.facing * (72 + idx * 24),
-            y: f.y - 144 + dy,
-            vx: f.facing * 1020,
-            vy: 0,
-            r: 20,
-            dmg: 12,
-            label: "X-RAY </>",
-            color: "#6ee7b7",
-            trail: [],
-          });
-        });
+    function triggerFatality(winner, loser, isP1Win) {
+      state.phase = "fatality_fx"; state.fatalityTimer = 2.4;
+      state.fatalityTargetX = loser.x;
+      state.fatalityKind = winner.id === "wahyu" ? "wahyu_beam" : "localhost_monolith";
+      state.shake = 0.85; state.flash = 0.45; state.flashColor = winner.id === "wahyu" ? "#34d399" : "#ef4444";
+      loser.hp = 0; loser.koDown = true; loser.hitFlash = 0.3;
+      if (state.fatalityKind === "wahyu_beam") {
+        deleteBeam.position.set(loser.x, 12, 0); deleteBeam.visible = true;
       } else {
-        addPopup(f.x, f.y - 255, "X-RAY: FORCE-PUSH!", "#c084fc", 30);
-        [-30, 0, 30].forEach((dy, idx) => {
-          state.bolts.push({
-            ownerIsP1: isP1,
-            kind: "ulti",
-            x: f.x + f.facing * (72 + idx * 26),
-            y: f.y - 148 + dy,
-            vx: f.facing * 830,
-            vy: 0,
-            r: 22,
-            dmg: 11,
-            label: "FATAL 500",
-            color: "#f87171",
-            trail: [],
-          });
-        });
+        monolith500.position.set(loser.x, 12, 0); monolith500.visible = true;
+      }
+      spawnSparks3D(loser.x, 1.8, winner.id === "wahyu" ? 0x34d399 : 0xef4444, 42);
+      setBanner(isP1Win ? "FATALITY!" : "WASTED", "#ef4444", 2.5, winner.id === "wahyu" ? "rm -rf /localhost" : "500 INTERNAL ERROR");
+      playSfx("wasted");
+      state.finishPendingWinner = { winner, isP1Win, badge: isP1Win ? (winner.hp >= 98 ? "FLAWLESS • MISSION PASSED" : "MISSION PASSED! +RESPECT") : "WASTED" };
+    }
+
+    function finishRound(winnerIsP1, badgeOverride = null) {
+      const w = winnerIsP1 ? state.p1 : state.p2;
+      if (winnerIsP1) state.p1Wins++; else state.p2Wins++;
+      if (state.p1Wins >= 2 || state.p2Wins >= 2) {
+        state.running = false; state.phase = "over";
+        endBadge.textContent = badgeOverride || (winnerIsP1 ? "MISSION PASSED! +RESPECT" : "WASTED");
+        endTitle.textContent = w.name + " WINS!";
+        endStats.textContent = `Skor Ronde: ${state.p1Wins}-${state.p2Wins} • Max Combo P1: ${state.maxComboP1}x • Parry: ${state.parryCountP1}x`;
+        endOverlay.classList.remove("hidden");
+        playSfx(winnerIsP1 ? "passed" : "wasted");
+      } else {
+        state.phase = "round_end"; state.roundTransitionTimer = 2.0;
+        setBanner(winnerIsP1 ? "ROUND PASSED" : "ROUND LOST", winnerIsP1 ? "#4ade80" : "#ef4444", 1.9, `SKOR ${state.p1Wins} - ${state.p2Wins}`);
       }
     }
 
     function updateFighter(f, inp, opponent, dt, isP1) {
-      f.animPhase += dt * 4;
       if (f.atkCd > 0) f.atkCd = Math.max(0, f.atkCd - dt);
       if (f.dashCd > 0) f.dashCd = Math.max(0, f.dashCd - dt);
       if (f.dashTimer > 0) f.dashTimer = Math.max(0, f.dashTimer - dt);
@@ -935,44 +1246,25 @@
       if (f.stunTimer > 0) f.stunTimer = Math.max(0, f.stunTimer - dt);
       if (f.atkPose > 0) f.atkPose = Math.max(0, f.atkPose - dt);
       if (f.uppercutPose > 0) f.uppercutPose = Math.max(0, f.uppercutPose - dt);
-      if (f.comboTimer > 0) {
-        f.comboTimer = Math.max(0, f.comboTimer - dt);
-        if (f.comboTimer === 0) f.combo = 0;
-      }
+      if (f.comboTimer > 0) { f.comboTimer = Math.max(0, f.comboTimer - dt); if (f.comboTimer === 0) f.combo = 0; }
       if (f.hpTrail > f.hp) f.hpTrail = Math.max(f.hp, f.hpTrail - dt * 38);
-      f.squash += (1 - f.squash) * Math.min(1, dt * 14);
 
       if (!f.koDown) f.facing = opponent.x >= f.x ? 1 : -1;
-
       const isDizzy = (state.phase === "finish_him" && ((isP1 && state.finishVictimIsP1) || (!isP1 && !state.finishVictimIsP1)));
       const canAct = !f.koDown && !isDizzy && f.stunTimer <= 0 && f.hurtTimer <= 0.08;
-      const wasAir = f.y < GROUND_Y - 1;
-
-      f.crouching = canAct && !wasAir && inp.down && state.phase === "fight";
+      f.crouching = canAct && f.y <= 0.02 && inp.down && state.phase === "fight";
 
       if (canAct && (state.phase === "fight" || state.phase === "finish_him")) {
         if (inp.dash && f.dashCd <= 0) {
-          const dDir = inp.left ? -1 : (inp.right ? 1 : f.facing);
-          triggerDash(f, dDir);
+          f.dashCd = 0.72; f.dashTimer = 0.16;
+          f.vx = (inp.left ? -1 : (inp.right ? 1 : f.facing)) * 16;
+          playSfx("dash");
         }
         if (f.dashTimer <= 0) {
-          const speed = f.crouching ? 105 : (f.id === "wahyu" ? 410 : 365);
-          f.vx = ((inp.right ? 1 : 0) - (inp.left ? 1 : 0)) * speed;
-        } else {
-          // Spawn crisp dash afterimage
-          if (Math.random() < 0.72) {
-            state.afterimages.push({
-              x: f.x, y: f.y, facing: f.facing, id: f.id,
-              life: 0.22, maxLife: 0.22,
-              color: f.id === "wahyu" ? "#10b981" : "#a855f7",
-            });
-          }
+          const spd = f.crouching ? 2.2 : (f.id === "wahyu" ? 7.2 : 6.4);
+          f.vx = ((inp.right ? 1 : 0) - (inp.left ? 1 : 0)) * spd;
         }
-        if (inp.jump && !wasAir) {
-          f.vy = -760;
-          f.squash = 1.16;
-          spawnDust(f.x, GROUND_Y, 6);
-        }
+        if (inp.jump && f.y <= 0.02) f.vy = 13.0;
         if (inp.atk) fireAttack(f, opponent, isP1);
         if (inp.shd) triggerShield(f);
         if (inp.ult) triggerXray(f, opponent, isP1);
@@ -980,1002 +1272,245 @@
         f.vx *= 0.88;
       }
 
-      f.vy += 1820 * dt;
+      f.vy -= 29.0 * dt;
       f.x += f.vx * dt;
       f.y += f.vy * dt;
-
-      if (f.y >= GROUND_Y) {
-        if (wasAir) {
-          f.squash = 0.84;
-          spawnDust(f.x, GROUND_Y, 8);
-        }
-        f.y = GROUND_Y;
-        f.vy = 0;
-      }
-      f.x = Math.max(95, Math.min(W - 95, f.x));
+      if (f.y <= 0) { f.y = 0; f.vy = 0; }
+      f.x = Math.max(-9.2, Math.min(9.2, f.x));
     }
 
-    function updateAI(dt) {
-      const ai = state.p2;
-      const target = state.p1;
-      const inp = keys.p2;
-      inp.left = false; inp.right = false; inp.down = false; inp.jump = false;
-      inp.atk = false; inp.shd = false; inp.ult = false; inp.dash = false;
-
+    function updateAI() {
+      const ai = state.p2; const target = state.p1; const inp = keys.p2;
+      inp.left = inp.right = inp.down = inp.jump = inp.atk = inp.shd = inp.ult = inp.dash = false;
       if (state.phase === "finish_him") {
-        if (state.finishVictimIsP1 && state.finishTimer < 2.4) inp.atk = true;
+        if (state.finishVictimIsP1 && state.finishTimer < 2.2) inp.atk = true;
         return;
       }
       if (ai.stunTimer > 0) return;
-
-      const dist = target.x - ai.x;
-      const absDist = Math.abs(dist);
-      const danger = state.bolts.find((b) => b.ownerIsP1 && Math.abs(b.x - ai.x) < 200 && Math.sign(b.vx) === Math.sign(ai.x - b.x));
+      const dist = target.x - ai.x; const absDist = Math.abs(dist);
+      const danger = state.bolts.find((b) => b.ownerIsP1 && Math.abs(b.x - ai.x) < 3.4 && Math.sign(b.vx) === Math.sign(ai.x - b.x));
       if (danger) {
-        if (danger.y < GROUND_Y - 120 && Math.random() < 0.45) inp.down = true;
-        else if (ai.shdCd <= 0 && Math.random() < 0.5) inp.shd = true;
-        else if (ai.y >= GROUND_Y - 1 && Math.random() < 0.35) inp.jump = true;
+        if (ai.shdCd <= 0 && Math.random() < 0.5) inp.shd = true;
+        else if (ai.y <= 0.02 && Math.random() < 0.3) inp.jump = true;
       }
-
-      if (absDist > 520) {
-        if (dist > 0) inp.right = true; else inp.left = true;
-        if (Math.random() < 0.015) inp.dash = true;
-      } else if (absDist < 175 && Math.random() < 0.25) {
-        if (dist > 0) inp.left = true; else inp.right = true;
-      }
-
-      if (ai.meter >= 100 && Math.random() < 0.09) inp.ult = true;
-      else if (ai.atkCd <= 0 && Math.random() < 0.052) inp.atk = true;
+      if (absDist > 8.2) { if (dist > 0) inp.right = true; else inp.left = true; }
+      else if (absDist < 2.8 && Math.random() < 0.25) { if (dist > 0) inp.left = true; else inp.right = true; }
+      if (ai.meter >= 100 && Math.random() < 0.08) inp.ult = true;
+      else if (ai.atkCd <= 0 && Math.random() < 0.05) inp.atk = true;
     }
 
-    function finishRound(winnerIsP1, badgeOverride = null) {
-      const w = winnerIsP1 ? state.p1 : state.p2;
-      if (winnerIsP1) state.p1Wins++; else state.p2Wins++;
+    function poseMesh(mesh, f, t) {
+      const u = mesh.userData;
+      mesh.position.set(f.x, f.y, 0);
+      mesh.rotation.y = f.facing > 0 ? Math.PI * 0.42 : -Math.PI * 0.42;
+      u.shieldMesh.visible = f.shdActive > 0;
+      u.shieldMesh.rotation.y += 0.05;
 
-      if (state.p1Wins >= 2 || state.p2Wins >= 2) {
-        state.running = false;
-        state.phase = "over";
-        endBadge.textContent = badgeOverride || (w.hp >= 98 ? "FLAWLESS VICTORY!" : "K.O. VICTORY!");
-        endTitle.textContent = w.name + " WINS!";
-        endStats.textContent = `Skor Ronde: ${state.p1Wins}-${state.p2Wins} • Max Combo P1: ${state.maxComboP1}x • Parry: ${state.parryCountP1}x`;
-        endOverlay.classList.remove("hidden");
+      const walk = Math.abs(f.vx) > 0.35 && f.y <= 0.02 ? Math.sin(t * 14) * 0.55 : 0;
+      u.legL.rotation.x = walk;
+      u.legR.rotation.x = -walk;
+      u.cape.rotation.x = 0.16 + Math.min(0.5, Math.abs(f.vx) * 0.05) + Math.sin(t * 5) * 0.06;
+
+      if (f.koDown) {
+        u.body.rotation.x = -Math.PI * 0.48;
+        u.body.position.y = 0.45;
+      } else if (f.hurtTimer > 0) {
+        u.body.rotation.x = -0.22;
+        u.body.position.y = 0;
       } else {
-        state.phase = "round_end";
-        state.roundTransitionTimer = 2.0;
-        setBanner(badgeOverride || `${w.name} WINS!`, winnerIsP1 ? "#34d399" : "#c084fc", 1.9, `SKOR ${state.p1Wins} - ${state.p2Wins}`);
+        u.body.rotation.x = f.crouching ? 0.22 : 0;
+        u.body.position.y = f.crouching ? -0.45 : Math.sin(t * 4) * 0.06;
       }
-    }
 
-    // ---------------------------------------------------------
-    // 3 SELECTABLE MORTAL KOMBAT IT ARENAS
-    // ---------------------------------------------------------
-    function drawBrazier(x, y, flameColor, phase) {
-      ctx.save();
-      const iron = ctx.createLinearGradient(x - 24, y, x + 24, y);
-      iron.addColorStop(0, "#18181b"); iron.addColorStop(0.5, "#3f3f46"); iron.addColorStop(1, "#09090b");
-      ctx.fillStyle = iron; ctx.strokeStyle = "#000"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(x - 16, GROUND_Y); ctx.lineTo(x - 10, y + 18); ctx.lineTo(x + 10, y + 18); ctx.lineTo(x + 16, GROUND_Y); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x - 30, y); ctx.lineTo(x + 30, y); ctx.lineTo(x + 18, y + 20); ctx.lineTo(x - 18, y + 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (f.uppercutPose > 0) u.armR.rotation.x = -2.6;
+      else if (f.atkPose > 0) u.armR.rotation.x = -1.55;
+      else u.armR.rotation.x = -0.35 + Math.sin(t * 4) * 0.08;
 
-      const flick = Math.sin(phase * 15) * 7;
-      const fg = ctx.createRadialGradient(x, y - 24, 4, x, y - 24, 68);
-      fg.addColorStop(0, "#fef08a");
-      fg.addColorStop(0.4, flameColor);
-      fg.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = fg;
-      ctx.beginPath(); ctx.arc(x, y - 22, 66, 0, Math.PI * 2); ctx.fill();
-
-      ctx.fillStyle = flameColor;
-      ctx.beginPath();
-      ctx.moveTo(x - 19, y);
-      ctx.quadraticCurveTo(x - 14, y - 38, x + flick * 0.45, y - 56 - Math.abs(flick));
-      ctx.quadraticCurveTo(x + 14, y - 38, x + 19, y);
-      ctx.closePath(); ctx.fill();
-
-      ctx.fillStyle = "#fef9c3";
-      ctx.beginPath();
-      ctx.moveTo(x - 9, y - 4);
-      ctx.quadraticCurveTo(x, y - 26, x + flick * 0.2, y - 30);
-      ctx.quadraticCurveTo(x + 4, y - 20, x + 9, y - 4);
-      ctx.closePath(); ctx.fill();
-      ctx.restore();
-    }
-
-    function drawBackground() {
-      const darkFx = state.xrayTimer > 0 || state.phase === "fatality_fx";
-      const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-
-      if (darkFx) {
-        sky.addColorStop(0, "#02060c");
-        sky.addColorStop(1, state.xrayTimer > 0 ? "#061d24" : "#1a0408");
-      } else if (selectedStage === "server") {
-        sky.addColorStop(0, "#040d14");
-        sky.addColorStop(0.6, "#06131c");
-        sky.addColorStop(1, "#02080d");
-      } else if (selectedStage === "void") {
-        sky.addColorStop(0, "#140424");
-        sky.addColorStop(0.6, "#1f0826");
-        sky.addColorStop(1, "#09020e");
-      } else {
-        sky.addColorStop(0, "#140408");
-        sky.addColorStop(0.55, "#0b0710");
-        sky.addColorStop(1, "#05060a");
-      }
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, W, GROUND_Y);
-
-      if (selectedStage === "pit") {
-        // Gothic stone pillars & hanging chains
-        ctx.fillStyle = "#120d14";
-        ctx.fillRect(46, 86, 76, GROUND_Y - 86);
-        ctx.fillRect(W - 122, 86, 76, GROUND_Y - 86);
-        ctx.fillRect(340, 120, 48, GROUND_Y - 120);
-        ctx.fillRect(W - 388, 120, 48, GROUND_Y - 120);
-
-        // Swaying iron chains
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
-        ctx.lineWidth = 4;
-        [260, 500, W - 500, W - 260].forEach((cx, i) => {
-          const sw = Math.sin(state.time * 1.4 + i) * 10;
-          ctx.beginPath(); ctx.moveTo(cx, 0); ctx.quadraticCurveTo(cx + sw, 140, cx + sw * 1.4, 290); ctx.stroke();
+      if (u.tentacles) {
+        u.tentacles.forEach((tn, idx) => {
+          tn.rotation.z = (idx < 2 ? 0.78 : -0.78) + Math.sin(t * 4.5 + idx) * 0.16;
         });
-
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.14)";
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(0, 125); ctx.lineTo(350, 32); ctx.lineTo(W - 350, 32); ctx.lineTo(W, 125); ctx.stroke();
-
-        // Twin emerald/crimson spotlights
-        const spotL = ctx.createLinearGradient(280, 0, 320, GROUND_Y);
-        spotL.addColorStop(0, "rgba(52, 211, 153, 0.22)"); spotL.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = spotL;
-        ctx.beginPath(); ctx.moveTo(200, 0); ctx.lineTo(360, 0); ctx.lineTo(540, GROUND_Y); ctx.lineTo(90, GROUND_Y); ctx.closePath(); ctx.fill();
-
-        const spotR = ctx.createLinearGradient(W - 280, 0, W - 320, GROUND_Y);
-        spotR.addColorStop(0, "rgba(239, 68, 68, 0.24)"); spotR.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = spotR;
-        ctx.beginPath(); ctx.moveTo(W - 360, 0); ctx.lineTo(W - 200, 0); ctx.lineTo(W - 90, GROUND_Y); ctx.lineTo(W - 540, GROUND_Y); ctx.closePath(); ctx.fill();
-
-        drawBrazier(176, GROUND_Y - 94, "#10b981", state.time);
-        drawBrazier(W - 176, GROUND_Y - 94, "#ef4444", state.time + 1.4);
-
-      } else if (selectedStage === "server") {
-        // Towering server racks with blinking LEDs
-        for (let rx = 50; rx < W - 80; rx += 128) {
-          ctx.fillStyle = "#08141f";
-          ctx.fillRect(rx, 108, 104, GROUND_Y - 108);
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(rx, 108, 104, GROUND_Y - 108);
-        }
-        serverLeds.forEach((l) => {
-          const on = Math.sin(state.time * 6 + l.phase) > 0;
-          ctx.fillStyle = on ? l.col : "rgba(30, 41, 59, 0.6)";
-          ctx.fillRect(l.x, l.y, 12, 5);
-        });
-        const cryo = ctx.createLinearGradient(0, GROUND_Y - 80, 0, GROUND_Y);
-        cryo.addColorStop(0, "rgba(56, 189, 248, 0)");
-        cryo.addColorStop(1, "rgba(56, 189, 248, 0.18)");
-        ctx.fillStyle = cryo;
-        ctx.fillRect(0, GROUND_Y - 80, W, 80);
-
-      } else {
-        // Localhost:3000 Void with floating error monoliths + purple lightning
-        voidGlitches.forEach((g) => {
-          ctx.save();
-          ctx.globalAlpha = g.alpha;
-          ctx.fillStyle = "#c084fc";
-          ctx.font = `900 ${g.size}px 'JetBrains Mono'`;
-          ctx.fillText(g.text, g.x, g.y + Math.sin(state.time + g.x) * 14);
-          ctx.restore();
-        });
-        if (Math.sin(state.time * 9) > 0.94) {
-          ctx.save();
-          ctx.strokeStyle = "#f0abfc";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          let lx = 260 + Math.random() * 760;
-          ctx.moveTo(lx, 0);
-          for (let ly = 70; ly < GROUND_Y; ly += 75) {
-            lx += (Math.random() - 0.5) * 90;
-            ctx.lineTo(lx, ly);
-          }
-          ctx.stroke();
-          ctx.restore();
-        }
       }
 
-      // Arena Watermark
-      ctx.save();
-      ctx.fillStyle = "rgba(255,255,255,0.04)";
-      ctx.font = "900 54px Cinzel, Montserrat";
-      ctx.textAlign = "center";
-      const label = selectedStage === "pit" ? "THE LATVERIA PIT" : (selectedStage === "server" ? "SERVER ROOM 00:00" : "LOCALHOST:3000 VOID");
-      ctx.fillText(label, W / 2, GROUND_Y - 18);
-      ctx.restore();
+      u.armorMat.emissive.setHex(f.hitFlash > 0 ? 0xffffff : 0x000000);
+      u.armorMat.emissiveIntensity = f.hitFlash > 0 ? 0.85 : 0;
+    }
 
-      // Wet Reflective Stone Floor
-      const floorGrad = ctx.createLinearGradient(0, GROUND_Y, 0, H);
-      floorGrad.addColorStop(0, selectedStage === "server" ? "#0b1e29" : (selectedStage === "void" ? "#1e0c29" : "#1a0b10"));
-      floorGrad.addColorStop(1, "#030205");
-      ctx.fillStyle = floorGrad;
-      ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-
-      const gridColor = selectedStage === "server" ? "rgba(56, 189, 248, 0.2)" : (selectedStage === "void" ? "rgba(192, 132, 252, 0.22)" : "rgba(248, 113, 113, 0.16)");
-      ctx.strokeStyle = gridColor;
-      ctx.lineWidth = 1.5;
-      for (let gx = -260; gx <= W + 260; gx += 95) {
-        ctx.beginPath(); ctx.moveTo(W / 2 + (gx - W / 2) * 0.44, GROUND_Y); ctx.lineTo(gx, H); ctx.stroke();
-      }
-      for (let gy = GROUND_Y; gy <= H; gy += 24) {
-        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
-      }
-
-      // Floor Decals (impact scorch / data splatter)
-      state.decals.forEach((d) => {
-        ctx.save();
-        ctx.fillStyle = d.color;
-        ctx.beginPath(); ctx.ellipse(d.x, d.y, d.rx, d.ry, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      });
-
-      ctx.strokeStyle = selectedStage === "server" ? "#38bdf8" : (selectedStage === "void" ? "#a855f7" : "#dc2626");
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(W, GROUND_Y); ctx.stroke();
-
-      embers.forEach((e) => {
-        ctx.save();
-        ctx.globalAlpha = e.alpha;
-        ctx.fillStyle = selectedStage === "server" ? "#38bdf8" : (selectedStage === "void" ? "#c084fc" : e.col);
-        ctx.shadowColor = ctx.fillStyle;
-        ctx.shadowBlur = 8;
-        ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      });
+    // Project 3D world coordinate to 1280x720 HUD canvas
+    function projectToHud(wx, wy, wz = 0) {
+      const v = new THREE.Vector3(wx, wy, wz).project(camera);
+      return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H };
     }
 
     // ---------------------------------------------------------
-    // X-RAY SKELETON OVERLAY (MK SIGNATURE!)
+    // GTA V RADAR MINIMAP + WANTED STARS + HUD OVERLAY
     // ---------------------------------------------------------
-    function drawXraySkeleton(f) {
-      ctx.save();
-      ctx.translate(f.x, f.y);
-      ctx.scale(f.facing * 1.24, 1.24);
-      ctx.strokeStyle = "#67e8f9";
-      ctx.fillStyle = "#cffafe";
-      ctx.shadowColor = "#22d3ee";
-      ctx.shadowBlur = 14;
-      ctx.lineWidth = 3;
+    function drawGTAHUD() {
+      hctx.clearRect(0, 0, W, H);
+      const p1 = state.p1, p2 = state.p2;
+      if (!p1 || !p2) return;
 
-      // Glowing Spine
-      ctx.beginPath(); ctx.moveTo(0, -158); ctx.lineTo(0, -76); ctx.stroke();
-      // Ribcage
-      for (let ry = -140; ry <= -98; ry += 10) {
-        ctx.beginPath(); ctx.ellipse(0, ry, 24 - (ry + 140) * 0.14, 4, 0, 0, Math.PI * 2); ctx.stroke();
-      }
-      // Skull
-      ctx.beginPath(); ctx.arc(0, -176, 22, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = "#083344";
-      ctx.beginPath(); ctx.arc(-8, -178, 5, 0, Math.PI * 2); ctx.arc(8, -178, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#ef4444";
-      ctx.lineWidth = 4;
-      // Fracture Crack Line!
-      ctx.beginPath(); ctx.moveTo(-14, -128); ctx.lineTo(4, -118); ctx.lineTo(-4, -108); ctx.lineTo(14, -98); ctx.stroke();
-      ctx.restore();
-    }
-
-    // ---------------------------------------------------------
-    // SYMMETRICAL SCULPTED SHADED FIGHTERS + BILLOWING CAPE + HIT FLASH
-    // ---------------------------------------------------------
-    function drawMrWahyuShaded(f, isReflection = false, ghostAlpha = null) {
-      ctx.save();
-      const isDizzy = !isReflection && !ghostAlpha && state.phase === "finish_him" && ((f === state.p1 && state.finishVictimIsP1) || (f === state.p2 && !state.finishVictimIsP1));
-      const bob = isDizzy ? Math.sin(state.time * 7) * 5 : Math.sin(f.animPhase * 1.4) * 3;
-      const sway = isDizzy ? Math.sin(state.time * 4.5) * 0.14 : 0;
-      const crouchScaleY = f.crouching && !isReflection ? 0.78 : 1;
-      const capeWind = Math.max(-28, Math.min(28, -f.vx * 0.045 * f.facing)) + Math.sin(state.time * 5.2) * 5;
-
-      if (ghostAlpha !== null) {
-        ctx.translate(f.x, f.y + bob);
-        ctx.scale(f.facing * 1.24, 1.24);
-        ctx.globalAlpha = ghostAlpha;
-      } else if (isReflection) {
-        ctx.translate(f.x, GROUND_Y + (GROUND_Y - (f.y + bob)) * 0.25);
-        ctx.scale(f.facing * 1.24, -0.34);
-        ctx.globalAlpha = 0.17;
-      } else {
-        ctx.translate(f.x, f.y + bob);
-        ctx.scale(f.facing * 1.24 * (1 / f.squash), 1.24 * f.squash * crouchScaleY);
-        if (f.koDown) { ctx.translate(0, -14); ctx.rotate(-1.35); }
-        else if (f.hurtTimer > 0) ctx.rotate(-0.16);
-        else if (sway) ctx.rotate(sway);
+      // Subtle GTA X-Ray / Wasted Color Grade
+      if (state.phase === "fatality_fx" || state.phase === "over") {
+        hctx.fillStyle = "rgba(120, 12, 18, 0.24)";
+        hctx.fillRect(0, 0, W, H);
+      } else if (state.xrayTimer > 0) {
+        hctx.fillStyle = "rgba(8, 100, 130, 0.18)";
+        hctx.fillRect(0, 0, W, H);
       }
 
-      // Billowing Trenchcoat
-      const coatGrad = ctx.createLinearGradient(-56, -150, 56, -8);
-      coatGrad.addColorStop(0, f.hitFlash > 0 ? "#ffffff" : "#243042");
-      coatGrad.addColorStop(0.5, f.hitFlash > 0 ? "#a7f3d0" : "#111622");
-      coatGrad.addColorStop(1, "#05070c");
-      ctx.fillStyle = ghostAlpha !== null ? "#10b981" : coatGrad;
-      ctx.strokeStyle = "#020617"; ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(-40, -148);
-      ctx.bezierCurveTo(-56 + capeWind * 0.5, -98, -62 + capeWind, -45, -60 + capeWind, -10);
-      ctx.lineTo(-22, -14); ctx.lineTo(0, -64); ctx.lineTo(22, -14);
-      ctx.lineTo(60 + capeWind * 0.35, -10);
-      ctx.bezierCurveTo(62 + capeWind * 0.25, -45, 56, -98, 40, -148);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      if (ghostAlpha === null) {
-        const innerEm = ctx.createLinearGradient(0, -144, 0, -14);
-        innerEm.addColorStop(0, "#059669"); innerEm.addColorStop(1, "#022c22");
-        ctx.fillStyle = innerEm;
-        ctx.beginPath(); ctx.moveTo(-36, -142); ctx.lineTo(-50 + capeWind * 0.7, -16); ctx.lineTo(-24, -18); ctx.lineTo(-18, -72); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(36, -142); ctx.lineTo(50 + capeWind * 0.25, -16); ctx.lineTo(24, -18); ctx.lineTo(18, -72); ctx.closePath(); ctx.fill();
+      // Top-Right GTA V Wanted Stars (scales with P1 combo!)
+      const stars = Math.min(5, Math.max(0, p1.combo));
+      hctx.save();
+      hctx.textAlign = "right";
+      hctx.font = "900 30px sans-serif";
+      for (let i = 0; i < 5; i++) {
+        const sx = W - 28 - i * 34;
+        const lit = (5 - i) <= stars;
+        hctx.fillStyle = lit ? "#fbbf24" : "rgba(15, 23, 42, 0.65)";
+        hctx.strokeStyle = "#000000";
+        hctx.lineWidth = 4;
+        hctx.strokeText("★", sx, 48);
+        hctx.fillText("★", sx, 48);
       }
+      // Clock & Round pill
+      hctx.font = "800 16px 'JetBrains Mono'";
+      hctx.fillStyle = "rgba(10, 14, 20, 0.84)";
+      hctx.fillRect(W - 194, 62, 168, 30);
+      hctx.strokeStyle = "rgba(251, 191, 36, 0.7)";
+      hctx.lineWidth = 1.5;
+      hctx.strokeRect(W - 194, 62, 168, 30);
+      hctx.fillStyle = "#fef08a";
+      hctx.fillText(`RD ${state.round} • ${String(Math.ceil(state.matchClock)).padStart(2, "0")}s`, W - 36, 82);
+      hctx.restore();
 
-      // Back Arm
-      ctx.strokeStyle = "#020617"; ctx.lineWidth = 14; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(-36, -134); ctx.lineTo(-52, -102); ctx.lineTo(-42, -78); ctx.stroke();
-      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 8;
-      ctx.beginPath(); ctx.moveTo(-36, -134); ctx.lineTo(-52, -102); ctx.lineTo(-42, -78); ctx.stroke();
-      ctx.fillStyle = "#18202c"; ctx.strokeStyle = "#000"; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(-42, -78, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // Cargo Pants & Boots
-      const walkSwing = Math.abs(f.vx) > 20 ? Math.sin(f.animPhase * 3.5) * 9 : 0;
-      const pantGrad = ctx.createLinearGradient(0, -68, 0, 0);
-      pantGrad.addColorStop(0, "#1e293b"); pantGrad.addColorStop(1, "#090d16");
-      [{ dir: -1, x: -25 + walkSwing }, { dir: 1, x: 5 - walkSwing }].forEach(({ dir, x }) => {
-        ctx.fillStyle = pantGrad; ctx.strokeStyle = "#000"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.roundRect(x, -68, 20, 50, 5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#334155"; ctx.fillRect(x + 3, -46, 14, 10);
-        ctx.fillStyle = "#070b12";
-        ctx.beginPath(); ctx.roundRect(dir < 0 ? x - 5 : x - 1, -20, 26, 16, 5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#10b981"; ctx.fillRect(dir < 0 ? x - 3 : x + 1, -9, 22, 3);
-      });
-
-      // V-Armor Torso
-      const armorGrad = ctx.createLinearGradient(0, -148, 0, -64);
-      armorGrad.addColorStop(0, f.hitFlash > 0 ? "#ffffff" : "#475569");
-      armorGrad.addColorStop(0.45, "#1e293b"); armorGrad.addColorStop(1, "#0b0f17");
-      ctx.fillStyle = armorGrad; ctx.strokeStyle = "#020617"; ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(-38, -144); ctx.lineTo(0, -134); ctx.lineTo(38, -144); ctx.lineTo(30, -82); ctx.lineTo(0, -68); ctx.lineTo(-30, -82);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = "#090d16"; ctx.fillRect(-31, -76, 62, 12); ctx.strokeRect(-31, -76, 62, 12);
-      ctx.fillStyle = "#cbd5e1"; ctx.fillRect(-10, -78, 20, 16); ctx.strokeRect(-10, -78, 20, 16);
-      ctx.fillStyle = "#10b981"; ctx.fillRect(-5, -72, 10, 4);
-
-      ctx.fillStyle = "#334155"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(-38, -138, 17, 11, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(38, -138, 17, 11, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // Hex </> Core
-      const coreGlow = ctx.createRadialGradient(0, -108, 2, 0, -108, 22);
-      coreGlow.addColorStop(0, "#6ee7b7"); coreGlow.addColorStop(0.55, "#059669"); coreGlow.addColorStop(1, "#022c22");
-      ctx.fillStyle = state.xrayTimer > 0 ? "#a7f3d0" : coreGlow;
-      ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const a = (i * Math.PI) / 3 - Math.PI / 2;
-        const px = Math.cos(a) * 16, py = -108 + Math.sin(a) * 16;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = state.xrayTimer > 0 ? "#022c22" : "#ecfdf5";
-      ctx.font = "900 11px 'JetBrains Mono'"; ctx.textAlign = "center";
-      ctx.save(); ctx.scale(f.facing, 1); ctx.fillText("</>", 0, -104); ctx.restore();
-
-      // Front Bionic Arm
-      const punchX = f.uppercutPose > 0 ? 44 : f.atkPose > 0 ? 66 : f.shdActive > 0 ? 48 : 42;
-      const punchY = f.uppercutPose > 0 ? -192 : f.atkPose > 0 ? -120 : f.shdActive > 0 ? -128 : -84;
-      const elbowX = f.uppercutPose > 0 ? 48 : f.atkPose > 0 ? 42 : 52;
-      const elbowY = f.uppercutPose > 0 ? -136 : -108;
-      ctx.strokeStyle = "#000"; ctx.lineWidth = 14; ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.beginPath(); ctx.moveTo(36, -134); ctx.lineTo(elbowX, elbowY); ctx.lineTo(punchX, punchY); ctx.stroke();
-      const armGrad = ctx.createLinearGradient(36, -134, punchX, punchY);
-      armGrad.addColorStop(0, "#94a3b8"); armGrad.addColorStop(1, "#334155");
-      ctx.strokeStyle = armGrad; ctx.lineWidth = 8.5;
-      ctx.beginPath(); ctx.moveTo(36, -134); ctx.lineTo(elbowX, elbowY); ctx.lineTo(punchX, punchY); ctx.stroke();
-      ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(36, -132); ctx.quadraticCurveTo(elbowX + 6, elbowY + 4, punchX, punchY); ctx.stroke();
-      ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = "#000"; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(punchX, punchY, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // Hood & Mask
-      const hoodGrad = ctx.createRadialGradient(0, -186, 6, 0, -176, 46);
-      hoodGrad.addColorStop(0, "#2d3748"); hoodGrad.addColorStop(0.6, "#141923"); hoodGrad.addColorStop(1, "#07090e");
-      ctx.fillStyle = hoodGrad; ctx.strokeStyle = "#000"; ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(-40, -158); ctx.bezierCurveTo(-46, -196, -30, -222, 0, -224);
-      ctx.bezierCurveTo(30, -222, 46, -196, 40, -158); ctx.quadraticCurveTo(26, -140, 0, -138); ctx.quadraticCurveTo(-26, -140, -40, -158);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      ctx.strokeStyle = "#10b981"; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(0, -176, 36, -2.7, -0.44); ctx.stroke();
-
-      ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#000"; ctx.lineWidth = 2.8;
-      ctx.beginPath(); ctx.moveTo(-30, -176); ctx.lineTo(30, -176); ctx.lineTo(20, -144); ctx.lineTo(0, -139); ctx.lineTo(-20, -144); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      const silverGrad = ctx.createLinearGradient(-30, -196, 30, -166);
-      silverGrad.addColorStop(0, "#ffffff"); silverGrad.addColorStop(0.5, "#cbd5e1"); silverGrad.addColorStop(1, "#475569");
-      ctx.fillStyle = silverGrad; ctx.strokeStyle = "#000"; ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.moveTo(-31, -194); ctx.lineTo(0, -187); ctx.lineTo(31, -194);
-      ctx.lineTo(29, -170); ctx.lineTo(10, -166); ctx.lineTo(0, -172); ctx.lineTo(-10, -166); ctx.lineTo(-29, -170);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      if (!isReflection && ghostAlpha === null) { ctx.shadowColor = "#34d399"; ctx.shadowBlur = 12; }
-      ctx.fillStyle = isDizzy ? "#fbbf24" : "#10b981";
-      ctx.beginPath(); ctx.moveTo(-24, -184); ctx.lineTo(-7, -179); ctx.lineTo(-9, -173); ctx.lineTo(-23, -175); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(24, -184); ctx.lineTo(7, -179); ctx.lineTo(9, -173); ctx.lineTo(23, -175); ctx.closePath(); ctx.fill();
-      ctx.shadowBlur = 0;
-
-      ctx.strokeStyle = "#a7f3d0"; ctx.lineWidth = 1.6;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.arc(15, -178, 10, state.time * 2, state.time * 2 + Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = "#050b12"; ctx.strokeStyle = "#000"; ctx.lineWidth = 2;
-      ctx.fillRect(-14, -159, 28, 10); ctx.strokeRect(-14, -159, 28, 10);
-      ctx.fillStyle = f.atkPose > 0 ? "#a7f3d0" : "#10b981";
-      for (let i = -9; i <= 9; i += 6) ctx.fillRect(i - 1, -157, 3, 6);
-
-      if (!isReflection && ghostAlpha === null && f.shdActive > 0) {
-        ctx.save();
-        const shGrad = ctx.createRadialGradient(54, -114, 10, 54, -114, 72);
-        shGrad.addColorStop(0, "rgba(110, 231, 183, 0.5)"); shGrad.addColorStop(1, "rgba(16, 185, 129, 0.08)");
-        ctx.fillStyle = shGrad; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(54, -186); ctx.lineTo(78, -146); ctx.lineTo(78, -82); ctx.lineTo(54, -42); ctx.lineTo(34, -82); ctx.lineTo(34, -146);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-
-    function drawDrLocalhostShaded(f, isReflection = false, ghostAlpha = null) {
-      ctx.save();
-      const isDizzy = !isReflection && !ghostAlpha && state.phase === "finish_him" && ((f === state.p1 && state.finishVictimIsP1) || (f === state.p2 && !state.finishVictimIsP1));
-      const bob = isDizzy ? Math.sin(state.time * 7) * 5 : Math.sin(f.animPhase * 1.6) * 3.5;
-      const sway = isDizzy ? Math.sin(state.time * 4.5) * 0.14 : 0;
-      const crouchScaleY = f.crouching && !isReflection ? 0.78 : 1;
-      const capeWind = Math.max(-28, Math.min(28, -f.vx * 0.045 * f.facing)) + Math.sin(state.time * 4.8) * 6;
-
-      if (ghostAlpha !== null) {
-        ctx.translate(f.x, f.y + bob);
-        ctx.scale(f.facing * 1.24, 1.24);
-        ctx.globalAlpha = ghostAlpha;
-      } else if (isReflection) {
-        ctx.translate(f.x, GROUND_Y + (GROUND_Y - (f.y + bob)) * 0.25);
-        ctx.scale(f.facing * 1.24, -0.34);
-        ctx.globalAlpha = 0.17;
-      } else {
-        ctx.translate(f.x, f.y + bob);
-        ctx.scale(f.facing * 1.24 * (1 / f.squash), 1.24 * f.squash * crouchScaleY);
-        if (f.koDown) { ctx.translate(0, -14); ctx.rotate(-1.35); }
-        else if (f.hurtTimer > 0) ctx.rotate(-0.16);
-        else if (sway) ctx.rotate(sway);
-        if (f.stunTimer > 0) { ctx.globalAlpha = 0.72; ctx.rotate(0.14); }
-      }
-
-      // 4 Symmetrical Tentacles
-      const swL = Math.sin(state.time * 4.2) * 12;
-      const swR = Math.cos(state.time * 4.0) * 12;
-      const drawTent = (x0, y0, cx, cy, x1, y1, sw, col, label) => {
-        ctx.strokeStyle = "#000"; ctx.lineWidth = 12; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy + sw, x1, y1 + sw); ctx.stroke();
-        ctx.strokeStyle = col; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy + sw, x1, y1 + sw); ctx.stroke();
-        ctx.fillStyle = "#e2e8f0"; ctx.strokeStyle = "#000"; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.roundRect(x1 - 14, y1 + sw - 10, 28, 20, 4); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#090d16"; ctx.font = "900 8px 'JetBrains Mono'"; ctx.textAlign = "center";
-        ctx.save(); ctx.translate(x1, y1 + sw + 3); ctx.scale(f.facing, 1); ctx.fillText(label, 0, 0); ctx.restore();
-      };
-      drawTent(-26, -134, -76, -182, -78, -216, swL, "#a855f7", "LAN");
-      drawTent(-24, -112, -74, -84, -76, -54, -swL, "#ef4444", "1%");
-      drawTent(26, -134, 76, -182, 78, -216, swR, "#f59e0b", "USB");
-      drawTent(24, -112, 74, -84, 76, -54, -swR, "#7e22ce", "FIX99");
-
-      // Billowing Ragged Coat
-      const coatGrad = ctx.createLinearGradient(-56, -150, 56, -8);
-      coatGrad.addColorStop(0, f.hitFlash > 0 ? "#ffffff" : "#2d1a3d");
-      coatGrad.addColorStop(0.55, "#150d1e"); coatGrad.addColorStop(1, "#06030a");
-      ctx.fillStyle = ghostAlpha !== null ? "#a855f7" : coatGrad;
-      ctx.strokeStyle = "#000"; ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(-40, -148);
-      ctx.lineTo(-60 + capeWind, -14); ctx.lineTo(-42 + capeWind * 0.7, -24); ctx.lineTo(-24, -10);
-      ctx.lineTo(0, -64); ctx.lineTo(24, -10); ctx.lineTo(42 + capeWind * 0.3, -24); ctx.lineTo(60 + capeWind * 0.3, -14);
-      ctx.lineTo(40, -148); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      if (ghostAlpha === null) {
-        ctx.fillStyle = "#581c87";
-        ctx.beginPath(); ctx.moveTo(-36, -142); ctx.lineTo(-50 + capeWind * 0.65, -18); ctx.lineTo(-24, -16); ctx.lineTo(-18, -72); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(36, -142); ctx.lineTo(50 + capeWind * 0.25, -18); ctx.lineTo(24, -16); ctx.lineTo(18, -72); ctx.closePath(); ctx.fill();
-      }
-
-      // Back Arm
-      ctx.strokeStyle = "#000"; ctx.lineWidth = 14; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(-36, -134); ctx.lineTo(-52, -104); ctx.lineTo(-42, -80); ctx.stroke();
-      ctx.strokeStyle = "#3b2252"; ctx.lineWidth = 8;
-      ctx.beginPath(); ctx.moveTo(-36, -134); ctx.lineTo(-52, -104); ctx.lineTo(-42, -80); ctx.stroke();
-      ctx.fillStyle = "#1e1b2e"; ctx.strokeStyle = "#000"; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(-42, -80, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      const walkSwing = Math.abs(f.vx) > 20 ? Math.sin(f.animPhase * 3.5) * 9 : 0;
-      [{ dir: -1, x: -25 + walkSwing }, { dir: 1, x: 5 - walkSwing }].forEach(({ dir, x }, idx) => {
-        ctx.fillStyle = "#191426"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.roundRect(x, -68, 20, 50, 5); ctx.fill(); ctx.stroke();
-        if (idx === 0) { ctx.fillStyle = "#cbd5e1"; ctx.fillRect(x + 2, -46, 16, 7); }
-        ctx.fillStyle = "#08050d";
-        ctx.beginPath(); ctx.roundRect(dir < 0 ? x - 5 : x - 1, -20, 26, 16, 5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = idx === 0 ? "#a855f7" : "#ef4444";
-        ctx.fillRect(dir < 0 ? x - 3 : x + 1, -9, 22, 3);
-      });
-
-      const bodyGrad = ctx.createLinearGradient(0, -148, 0, -64);
-      bodyGrad.addColorStop(0, f.hitFlash > 0 ? "#ffffff" : "#4c2c66");
-      bodyGrad.addColorStop(0.5, "#231433"); bodyGrad.addColorStop(1, "#0d0614");
-      ctx.fillStyle = bodyGrad; ctx.strokeStyle = "#000"; ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(-38, -144); ctx.lineTo(0, -134); ctx.lineTo(38, -144); ctx.lineTo(30, -82); ctx.lineTo(0, -68); ctx.lineTo(-30, -82);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = "#09060e"; ctx.fillRect(-31, -76, 62, 12); ctx.strokeRect(-31, -76, 62, 12);
-      ctx.fillStyle = "#94a3b8"; ctx.fillRect(-14, -78, 28, 16); ctx.strokeRect(-14, -78, 28, 16);
-
-      ctx.fillStyle = "#3b2252"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(-38, -138, 17, 11, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(38, -138, 17, 11, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#94a3b8";
-      ctx.beginPath(); ctx.moveTo(-46, -142); ctx.lineTo(-56, -158); ctx.lineTo(-36, -148); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(46, -142); ctx.lineTo(56, -158); ctx.lineTo(36, -148); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      const errGlow = ctx.createRadialGradient(0, -108, 2, 0, -108, 22);
-      errGlow.addColorStop(0, "#f87171"); errGlow.addColorStop(0.6, "#7f1d1d"); errGlow.addColorStop(1, "#2a0606");
-      ctx.fillStyle = state.xrayTimer > 0 ? "#fecaca" : errGlow;
-      ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const a = (i * Math.PI) / 3 - Math.PI / 2;
-        const px = Math.cos(a) * 16, py = -108 + Math.sin(a) * 16;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = state.xrayTimer > 0 ? "#450a0a" : "#fef2f2";
-      ctx.font = "900 11px 'JetBrains Mono'"; ctx.textAlign = "center";
-      ctx.save(); ctx.scale(f.facing, 1); ctx.fillText("500", 0, -104); ctx.restore();
-
-      const punchX = f.uppercutPose > 0 ? 44 : f.atkPose > 0 ? 66 : 44;
-      const punchY = f.uppercutPose > 0 ? -192 : f.atkPose > 0 ? -120 : -84;
-      const elbowX = f.uppercutPose > 0 ? 48 : f.atkPose > 0 ? 42 : 52;
-      const elbowY = f.uppercutPose > 0 ? -136 : -108;
-      ctx.strokeStyle = "#000"; ctx.lineWidth = 14; ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.beginPath(); ctx.moveTo(36, -134); ctx.lineTo(elbowX, elbowY); ctx.lineTo(punchX, punchY); ctx.stroke();
-      ctx.strokeStyle = "#581c87"; ctx.lineWidth = 8.5;
-      ctx.beginPath(); ctx.moveTo(36, -134); ctx.lineTo(elbowX, elbowY); ctx.lineTo(punchX, punchY); ctx.stroke();
-      ctx.fillStyle = "#ef4444"; ctx.strokeStyle = "#000"; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(punchX, punchY, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = "#1e1b2e"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(-36, -186); ctx.lineTo(-46, -218); ctx.lineTo(-20, -200);
-      ctx.lineTo(0, -234); ctx.lineTo(20, -200); ctx.lineTo(46, -218); ctx.lineTo(36, -186);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      const skullGrad = ctx.createLinearGradient(-34, -198, 34, -142);
-      skullGrad.addColorStop(0, "#cbd5e1"); skullGrad.addColorStop(0.55, "#64748b"); skullGrad.addColorStop(1, "#334155");
-      ctx.fillStyle = skullGrad; ctx.strokeStyle = "#000"; ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(-34, -190); ctx.quadraticCurveTo(0, -202, 34, -190);
-      ctx.lineTo(28, -148); ctx.quadraticCurveTo(0, -136, -28, -148);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = "#e2e8f0"; ctx.lineWidth = 2;
-      ctx.fillRect(6, -194, 22, 8); ctx.strokeRect(6, -194, 22, 8);
-
-      if (!isReflection && ghostAlpha === null) { ctx.shadowColor = "#c084fc"; ctx.shadowBlur = 12; }
-      ctx.fillStyle = "#a855f7"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(-14, -173, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      if (!isReflection && ghostAlpha === null) ctx.shadowColor = "#ef4444";
-      ctx.fillStyle = "#ef4444";
-      ctx.beginPath(); ctx.arc(15, -175, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      ctx.fillStyle = "#000";
-      ctx.beginPath(); ctx.arc(-10, -175, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(11, -171, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.beginPath(); ctx.arc(-16, -178, 2.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(18, -180, 3, 0, Math.PI * 2); ctx.fill();
-
-      ctx.fillStyle = "#09060e"; ctx.strokeStyle = "#000"; ctx.lineWidth = 2;
-      ctx.fillRect(-16, -155, 32, 10); ctx.strokeRect(-16, -155, 32, 10);
-      ctx.fillStyle = f.atkPose > 0 ? "#fca5a5" : "#e2e8f0";
-      for (let i = -11; i <= 11; i += 6) ctx.fillRect(i - 1, -153, 3, 6);
-
-      if (!isReflection && ghostAlpha === null && f.shdActive > 0) {
-        ctx.strokeStyle = "#c084fc"; ctx.fillStyle = "rgba(168, 85, 247, 0.25)"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(0, -118, 70, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    function drawMKHUD() {
-      const p1 = state.p1;
-      const p2 = state.p2;
-      const p1BarCol = p1.id === "wahyu" ? "#10b981" : "#a855f7";
-      const p2BarCol = p2.id === "wahyu" ? "#10b981" : "#a855f7";
-
-      // P1 Slanted MK Health Bar
-      ctx.save();
-      ctx.fillStyle = "rgba(16, 4, 6, 0.9)";
-      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(34, 24); ctx.lineTo(548, 24); ctx.lineTo(532, 84); ctx.lineTo(22, 84);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = "#fef2f2"; ctx.font = "900 17px Cinzel, Montserrat"; ctx.textAlign = "left";
-      ctx.fillText(p1.name, 48, 46);
-      ctx.textAlign = "right"; ctx.fillStyle = "#fbbf24"; ctx.fillText(`${Math.max(0, Math.round(p1.hp))}%`, 524, 46);
-
-      ctx.fillStyle = "#3f0909"; ctx.fillRect(46, 52, 474, 15);
-      ctx.fillStyle = "#fef3c7"; ctx.fillRect(46, 52, 474 * (Math.max(0, p1.hpTrail) / 100), 15);
-      ctx.fillStyle = p1BarCol; ctx.fillRect(46, 52, 474 * (Math.max(0, p1.hp) / 100), 15);
-      ctx.fillStyle = "#1e1b2e"; ctx.fillRect(44, 71, 470, 7);
-      const p1Ready = p1.meter >= 100;
-      ctx.fillStyle = p1Ready ? (Math.sin(state.time * 12) > 0 ? "#fef08a" : "#fbbf24") : "#ef4444";
-      ctx.fillRect(44, 71, 470 * (p1.meter / 100), 7);
-      if (p1Ready) {
-        ctx.fillStyle = "#fef08a"; ctx.font = "900 11px 'JetBrains Mono'"; ctx.textAlign = "left";
-        ctx.fillText("X-RAY READY [L]", 46, 102);
-      }
-      // P1 Round Win Orbs
-      for (let i = 0; i < 2; i++) {
-        ctx.beginPath(); ctx.arc(500 - i * 24, 100, 8, 0, Math.PI * 2);
-        ctx.fillStyle = state.p1Wins > i ? "#fbbf24" : "#271014";
-        ctx.fill(); ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 2; ctx.stroke();
-      }
-      ctx.restore();
-
-      // Center MK Dragon/Timer Medallion
-      const clkGrad = ctx.createRadialGradient(W / 2, 54, 6, W / 2, 54, 46);
-      clkGrad.addColorStop(0, "#fef08a"); clkGrad.addColorStop(0.55, "#d97706"); clkGrad.addColorStop(1, "#7f1d1d");
-      ctx.fillStyle = clkGrad; ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(W / 2, 54, 40, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#090406"; ctx.font = "900 28px 'JetBrains Mono'"; ctx.textAlign = "center";
-      ctx.fillText(String(Math.ceil(state.matchClock)), W / 2, 64);
-
-      ctx.fillStyle = "#fef08a"; ctx.font = "900 11px 'JetBrains Mono'";
-      ctx.fillText(`ROUND ${state.round}`, W / 2, 112);
-
-      // P2 Slanted MK Bar
-      ctx.save();
-      ctx.fillStyle = "rgba(16, 4, 6, 0.9)";
-      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(W - 548, 24); ctx.lineTo(W - 34, 24); ctx.lineTo(W - 22, 84); ctx.lineTo(W - 532, 84);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = "#fef2f2"; ctx.font = "900 17px Cinzel, Montserrat"; ctx.textAlign = "right";
-      ctx.fillText(p2.name, W - 48, 46);
-      ctx.textAlign = "left"; ctx.fillStyle = "#fbbf24"; ctx.fillText(`${Math.max(0, Math.round(p2.hp))}%`, W - 524, 46);
-
-      ctx.fillStyle = "#3f0909"; ctx.fillRect(W - 520, 52, 474, 15);
-      const p2t = 474 * (Math.max(0, p2.hpTrail) / 100);
-      ctx.fillStyle = "#fef3c7"; ctx.fillRect(W - 46 - p2t, 52, p2t, 15);
-      const p2w = 474 * (Math.max(0, p2.hp) / 100);
-      ctx.fillStyle = p2BarCol; ctx.fillRect(W - 46 - p2w, 52, p2w, 15);
-      ctx.fillStyle = "#1e1b2e"; ctx.fillRect(W - 514, 71, 470, 7);
-      const p2m = 470 * (p2.meter / 100);
-      ctx.fillStyle = p2.meter >= 100 ? "#fbbf24" : "#ef4444";
-      ctx.fillRect(W - 44 - p2m, 71, p2m, 7);
+      // Top-Left Rival Target Bar (P2)
+      hctx.save();
+      hctx.fillStyle = "rgba(10, 14, 20, 0.86)";
+      hctx.fillRect(26, 24, 310, 44);
+      hctx.strokeStyle = "#c084fc"; hctx.lineWidth = 2; hctx.strokeRect(26, 24, 310, 44);
+      hctx.fillStyle = "#f8fafc"; hctx.font = "700 15px Oswald, sans-serif"; hctx.textAlign = "left";
+      hctx.fillText(p2.name, 36, 44);
+      hctx.textAlign = "right"; hctx.fillStyle = "#fbbf24"; hctx.fillText(`${Math.max(0, Math.round(p2.hp))}%`, 326, 44);
+      hctx.fillStyle = "#3f0909"; hctx.fillRect(36, 51, 290, 9);
+      hctx.fillStyle = "#fef3c7"; hctx.fillRect(36, 51, 290 * (Math.max(0, p2.hpTrail) / 100), 9);
+      hctx.fillStyle = p2.id === "wahyu" ? "#22c55e" : "#a855f7"; hctx.fillRect(36, 51, 290 * (Math.max(0, p2.hp) / 100), 9);
       // P2 Round Win Orbs
       for (let i = 0; i < 2; i++) {
-        ctx.beginPath(); ctx.arc(W - 500 + i * 24, 100, 8, 0, Math.PI * 2);
-        ctx.fillStyle = state.p2Wins > i ? "#fbbf24" : "#271014";
-        ctx.fill(); ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 2; ctx.stroke();
+        hctx.beginPath(); hctx.arc(36 + i * 20, 82, 6.5, 0, Math.PI * 2);
+        hctx.fillStyle = state.p2Wins > i ? "#fbbf24" : "#1f2937";
+        hctx.fill(); hctx.strokeStyle = "#fde68a"; hctx.lineWidth = 1.5; hctx.stroke();
       }
-      ctx.restore();
+      hctx.restore();
 
-      // Combo Counter Callouts
-      if (p1.combo >= 2) {
-        ctx.save();
-        ctx.font = "900 26px Cinzel, Montserrat"; ctx.textAlign = "left";
-        ctx.lineWidth = 5; ctx.strokeStyle = "#000";
-        ctx.strokeText(`${p1.combo} HIT COMBO!`, 46, 134);
-        ctx.fillStyle = "#fbbf24"; ctx.fillText(`${p1.combo} HIT COMBO!`, 46, 134);
-        ctx.restore();
+      // Bottom-Left Authentic GTA V Radar Minimap + 3 Bars (HP / Armor / Special)
+      const rx = 26, ry = H - 152, rw = 216, rh = 112;
+      hctx.save();
+      hctx.fillStyle = "rgba(10, 18, 28, 0.88)";
+      hctx.fillRect(rx, ry, rw, rh);
+      hctx.strokeStyle = "rgba(226, 232, 240, 0.72)";
+      hctx.lineWidth = 3; hctx.strokeRect(rx, ry, rw, rh);
+      // Helipad ring inside radar
+      hctx.strokeStyle = "rgba(148, 163, 184, 0.45)"; hctx.lineWidth = 2;
+      hctx.beginPath(); hctx.arc(rx + rw / 2, ry + rh / 2, 34, 0, Math.PI * 2); hctx.stroke();
+      hctx.fillStyle = "rgba(255,255,255,0.28)"; hctx.font = "700 11px 'JetBrains Mono'"; hctx.textAlign = "center";
+      hctx.fillText("N", rx + rw / 2, ry + 14);
+      // Live Fighter Blips
+      const bx1 = rx + rw / 2 + (p1.x / 10) * (rw * 0.4);
+      const bx2 = rx + rw / 2 + (p2.x / 10) * (rw * 0.4);
+      hctx.fillStyle = "#22c55e"; hctx.beginPath(); hctx.arc(bx1, ry + rh / 2, 6, 0, Math.PI * 2); hctx.fill();
+      hctx.fillStyle = "#ef4444"; hctx.beginPath(); hctx.arc(bx2, ry + rh / 2, 6, 0, Math.PI * 2); hctx.fill();
+      // GTA V Three Thin Bars underneath Minimap
+      const by = ry + rh + 6;
+      hctx.fillStyle = "#064e3b"; hctx.fillRect(rx, by, 106, 9);
+      hctx.fillStyle = "#22c55e"; hctx.fillRect(rx, by, 106 * (Math.max(0, p1.hp) / 100), 9);
+      hctx.fillStyle = "#0c4a6e"; hctx.fillRect(rx + 110, by, 52, 9);
+      hctx.fillStyle = "#38bdf8"; hctx.fillRect(rx + 110, by, 52 * (p1.shdCd > 0 ? Math.max(0, 1 - p1.shdCd / 1.05) : 1), 9);
+      hctx.fillStyle = "#78350f"; hctx.fillRect(rx + 166, by, 50, 9);
+      hctx.fillStyle = p1.meter >= 100 ? "#fef08a" : "#f59e0b";
+      hctx.fillRect(rx + 166, by, 50 * (p1.meter / 100), 9);
+      // P1 Round Win Orbs
+      for (let i = 0; i < 2; i++) {
+        hctx.beginPath(); hctx.arc(rx + rw + 18, ry + rh - i * 20, 6.5, 0, Math.PI * 2);
+        hctx.fillStyle = state.p1Wins > i ? "#fbbf24" : "#1f2937";
+        hctx.fill(); hctx.strokeStyle = "#fde68a"; hctx.lineWidth = 1.5; hctx.stroke();
       }
-      if (p2.combo >= 2) {
-        ctx.save();
-        ctx.font = "900 26px Cinzel, Montserrat"; ctx.textAlign = "right";
-        ctx.lineWidth = 5; ctx.strokeStyle = "#000";
-        ctx.strokeText(`${p2.combo} HIT COMBO!`, W - 46, 134);
-        ctx.fillStyle = "#f87171"; ctx.fillText(`${p2.combo} HIT COMBO!`, W - 46, 134);
-        ctx.restore();
+      if (p1.meter >= 100) {
+        hctx.fillStyle = "#fef08a"; hctx.font = "800 11px 'JetBrains Mono'"; hctx.textAlign = "left";
+        hctx.fillText("SPECIAL READY [L]", rx, ry - 8);
+      }
+      hctx.restore();
+
+      // 3D-Projected Combat Popups
+      state.popups.forEach((p) => {
+        const pt = projectToHud(p.wx, p.wy, 0);
+        hctx.save();
+        hctx.globalAlpha = Math.max(0, p.life);
+        hctx.font = `400 ${p.size}px Anton, sans-serif`;
+        hctx.textAlign = "center";
+        hctx.lineWidth = 6; hctx.strokeStyle = "#000";
+        hctx.strokeText(p.text, pt.x, pt.y - (1 - p.life) * 44);
+        hctx.fillStyle = p.color;
+        hctx.fillText(p.text, pt.x, pt.y - (1 - p.life) * 44);
+        hctx.restore();
+      });
+
+      // GTA V Center Banner (ROUND / FIGHT / WASTED / FATALITY)
+      if (state.bannerTimer > 0) {
+        hctx.save();
+        hctx.fillStyle = "rgba(0, 0, 0, 0.56)";
+        hctx.fillRect(0, H * 0.34, W, 128);
+        hctx.font = "400 76px Anton, sans-serif";
+        hctx.textAlign = "center";
+        hctx.lineWidth = 8; hctx.strokeStyle = "#000";
+        hctx.strokeText(state.bannerText, W / 2, H * 0.34 + 78);
+        hctx.fillStyle = state.bannerColor;
+        hctx.fillText(state.bannerText, W / 2, H * 0.34 + 78);
+        if (state.bannerSub) {
+          hctx.font = "800 22px 'JetBrains Mono'";
+          hctx.fillStyle = "#fef08a";
+          hctx.fillText(state.bannerSub, W / 2, H * 0.34 + 112);
+        }
+        hctx.restore();
       }
 
       ultTouchBtn.classList.toggle("ready", p1.meter >= 100);
     }
 
-    function drawFatalityFX() {
-      if (state.phase !== "fatality_fx") return;
-      const x = state.fatalityTargetX;
-      ctx.save();
-      if (state.fatalityKind === "wahyu_beam") {
-        // Orbital Terminal Delete Beam!
-        const bw = 96 + Math.sin(state.time * 40) * 14;
-        const grad = ctx.createLinearGradient(x - bw, 0, x + bw, 0);
-        grad.addColorStop(0, "rgba(16, 185, 129, 0)");
-        grad.addColorStop(0.5, "rgba(167, 243, 208, 0.92)");
-        grad.addColorStop(1, "rgba(16, 185, 129, 0)");
-        ctx.fillStyle = grad;
-        ctx.fillRect(x - bw, 0, bw * 2, GROUND_Y + 20);
-        ctx.fillStyle = "#ecfdf5"; ctx.font = "900 24px 'JetBrains Mono'"; ctx.textAlign = "center";
-        ctx.fillText("rm -rf /localhost", x, 310);
-      } else {
-        // Falling 500 Monolith!
-        const fallY = Math.min(GROUND_Y - 120, 60 + (2.4 - state.fatalityTimer) * 760);
-        ctx.fillStyle = "#7f1d1d"; ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 6;
-        ctx.shadowColor = "#ef4444"; ctx.shadowBlur = 32;
-        ctx.beginPath(); ctx.roundRect(x - 110, fallY - 110, 220, 220, 14); ctx.fill(); ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#fef2f2"; ctx.font = "900 68px 'JetBrains Mono'"; ctx.textAlign = "center";
-        ctx.fillText("500", x, fallY + 22);
-      }
-      ctx.restore();
-    }
-
-    function drawSpeedLines(color) {
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = 0.22;
-      ctx.lineWidth = 3;
-      for (let i = 0; i < 18; i++) {
-        const y = ((i * 49 + state.time * 420) % H);
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y - 35); ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    function drawToastyCorner() {
-      if (state.toastyTimer <= 0) return;
-      const slide = state.toastyTimer > 0.95 ? (1.25 - state.toastyTimer) / 0.3 : (state.toastyTimer < 0.3 ? state.toastyTimer / 0.3 : 1);
-      const tx = W - 210 * Math.max(0, Math.min(1, slide));
-      const ty = H - 148;
-      ctx.save();
-      ctx.fillStyle = "#111827"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.roundRect(tx, ty, 198, 128, 14); ctx.fill(); ctx.stroke();
-      // Stylized miniature visor head icon
-      ctx.fillStyle = "#10b981";
-      ctx.beginPath(); ctx.arc(tx + 54, ty + 64, 34, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#052e16";
-      ctx.fillRect(tx + 34, ty + 52, 42, 16);
-      ctx.fillStyle = "#fef08a"; ctx.font = "900 18px Cinzel, Montserrat"; ctx.textAlign = "left";
-      ctx.fillText(state.toastyText, tx + 96, ty + 62);
-      ctx.fillStyle = "#34d399"; ctx.font = "900 11px 'JetBrains Mono'";
-      ctx.fillText("YuuDev!", tx + 98, ty + 84);
-      ctx.restore();
-    }
-
-    function renderFrame(dt) {
-      // Dynamic Camera Target & Zoom
-      const p1 = state.p1, p2 = state.p2;
-      let targetZoom = 1;
-      let targetX = W / 2;
-      let targetY = H / 2;
-      if (p1 && p2) {
-        const dist = Math.abs(p1.x - p2.x);
-        targetX = (p1.x + p2.x) / 2;
-        if (state.phase === "fatality_fx") {
-          targetZoom = 1.24;
-          targetX = state.fatalityTargetX;
-          targetY = H * 0.56;
-        } else if (state.xrayTimer > 0 && state.xrayVictim) {
-          targetZoom = 1.19;
-          targetX = state.xrayVictim.x;
-          targetY = H * 0.55;
-        } else if (dist < 420 && state.phase === "fight") {
-          targetZoom = 1.07;
-          targetY = H * 0.52;
-        }
-      }
-      state.camZoom += (targetZoom - state.camZoom) * Math.min(1, dt * 6);
-      state.camX += (targetX - state.camX) * Math.min(1, dt * 6);
-      state.camY += (targetY - state.camY) * Math.min(1, dt * 6);
-
-      ctx.save();
-      ctx.translate(W / 2, H / 2);
-      ctx.scale(state.camZoom, state.camZoom);
-      ctx.translate(-Math.max(W / (2 * state.camZoom), Math.min(W - W / (2 * state.camZoom), state.camX)), -Math.max(H / (2 * state.camZoom), Math.min(H - H / (2 * state.camZoom), state.camY)));
-
-      if (state.shake > 0) {
-        ctx.translate((Math.random() - 0.5) * state.shake * 2, (Math.random() - 0.5) * state.shake * 2);
-        state.shake = Math.max(0, state.shake - dt * 42);
-      }
-
-      drawBackground();
-
-      if (state.xrayTimer > 0) drawSpeedLines("#22d3ee");
-      else if (state.phase === "fatality_fx") drawSpeedLines("#ef4444");
-
-      // Shadows
-      [p1, p2].forEach((f) => {
-        if (!f) return;
-        const heightRatio = Math.max(0.32, 1 - (GROUND_Y - f.y) / 380);
-        ctx.fillStyle = `rgba(0, 0, 0, ${0.68 * heightRatio})`;
-        ctx.beginPath(); ctx.ellipse(f.x, GROUND_Y + 8, 60 * heightRatio, 13 * heightRatio, 0, 0, Math.PI * 2); ctx.fill();
-      });
-
-      // Floor Reflections
-      [p1, p2].forEach((f) => {
-        if (!f) return;
-        if (f.id === "wahyu") drawMrWahyuShaded(f, true);
-        else drawDrLocalhostShaded(f, true);
-      });
-
-      // Dash Afterimages
-      state.afterimages.forEach((a) => {
-        const fake = { ... (a.id === "wahyu" ? state.p1 : state.p2), x: a.x, y: a.y, facing: a.facing, vx: 0, animPhase: 0, crouching: false, koDown: false, hurtTimer: 0, hitFlash: 0, atkPose: 0, uppercutPose: 0, shdActive: 0, stunTimer: 0, squash: 1 };
-        const alpha = (a.life / a.maxLife) * 0.36;
-        if (a.id === "wahyu") drawMrWahyuShaded(fake, false, alpha);
-        else drawDrLocalhostShaded(fake, false, alpha);
-      });
-
-      // Fighters
-      [p1, p2].forEach((f) => {
-        if (!f) return;
-        if (f.id === "wahyu") drawMrWahyuShaded(f, false);
-        else drawDrLocalhostShaded(f, false);
-      });
-
-      // X-Ray Skeleton Overlay
-      if (state.xrayTimer > 0 && state.xrayVictim) drawXraySkeleton(state.xrayVictim);
-
-      // Fatality Beam / Monolith
-      drawFatalityFX();
-
-      // Shockwave Rings
-      state.rings.forEach((rg) => {
-        const t = 1 - rg.life / rg.maxLife;
-        ctx.save();
-        ctx.globalAlpha = 1 - t;
-        ctx.strokeStyle = rg.color;
-        ctx.lineWidth = 8 * (1 - t) + 1;
-        ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r + rg.maxR * t, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
-      });
-
-      // Bolts
-      state.bolts.forEach((b) => {
-        ctx.save();
-        b.trail.forEach((pt, idx) => {
-          ctx.globalAlpha = (idx + 1) / (b.trail.length + 2) * 0.48;
-          ctx.fillStyle = b.color;
-          ctx.beginPath(); ctx.arc(pt.x, pt.y, b.r * 0.68, 0, Math.PI * 2); ctx.fill();
-        });
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = b.color;
-        ctx.shadowBlur = 20;
-        ctx.beginPath(); ctx.roundRect(b.x - b.r * 1.45, b.y - b.r * 0.55, b.r * 2.9, b.r * 1.1, 8); ctx.fill();
-        ctx.strokeStyle = b.color; ctx.lineWidth = 4; ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#ffffff"; ctx.font = "900 12px 'JetBrains Mono'"; ctx.textAlign = "center";
-        ctx.fillText(b.label, b.x, b.y - b.r - 5);
-        ctx.restore();
-      });
-
-      // Sparks & Code Shards
-      state.particles.forEach((pt) => {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-        ctx.fillStyle = pt.color;
-        if (pt.char) {
-          ctx.font = `900 ${Math.round(pt.r)}px 'JetBrains Mono'`;
-          ctx.fillText(pt.char, pt.x, pt.y);
-        } else {
-          ctx.shadowColor = pt.color; ctx.shadowBlur = 8;
-          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
-      });
-
-      // Popups
-      state.popups.forEach((p) => {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.font = `900 ${p.size}px Cinzel, Montserrat`;
-        ctx.textAlign = "center";
-        ctx.lineWidth = 6; ctx.strokeStyle = "#000";
-        ctx.strokeText(p.text, p.x, p.y);
-        ctx.fillStyle = p.color;
-        ctx.fillText(p.text, p.x, p.y);
-        ctx.restore();
-      });
-
-      ctx.restore();
-
-      // Atmospheric Vignette
-      const vig = ctx.createRadialGradient(W / 2, H / 2, W * 0.34, W / 2, H / 2, W * 0.65);
-      vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, state.xrayTimer > 0 ? "rgba(4,40,56,0.58)" : "rgba(10,0,0,0.52)");
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, W, H);
-
-      if (p1 && p2) drawMKHUD();
-
-      // Zoom-Slam Center Announcer Banner
-      if (state.bannerTimer > 0) {
-        const progress = 1 - state.bannerTimer / state.bannerMax;
-        const slamScale = progress < 0.12 ? 1.55 - (progress / 0.12) * 0.55 : 1;
-        ctx.save();
-        ctx.translate(W / 2, 232);
-        ctx.scale(slamScale, slamScale);
-        ctx.font = "900 72px Cinzel, Montserrat";
-        ctx.textAlign = "center";
-        ctx.lineWidth = 11; ctx.strokeStyle = "#000";
-        ctx.strokeText(state.bannerText, 0, 0);
-        ctx.fillStyle = state.bannerColor;
-        ctx.fillText(state.bannerText, 0, 0);
-        if (state.bannerSub) {
-          ctx.font = "900 28px 'JetBrains Mono'";
-          ctx.lineWidth = 7; ctx.strokeText(state.bannerSub, 0, 42);
-          ctx.fillStyle = "#fef9c3"; ctx.fillText(state.bannerSub, 0, 42);
-        }
-        ctx.restore();
-      }
-
-      drawToastyCorner();
-
-      if (state.flash > 0) {
-        ctx.fillStyle = state.flashColor;
-        ctx.globalAlpha = Math.min(0.62, state.flash * 2.8);
-        ctx.fillRect(0, 0, W, H);
-        ctx.globalAlpha = 1;
-        state.flash = Math.max(0, state.flash - dt);
-      }
-    }
-
+    // ---------------------------------------------------------
+    // MAIN 60FPS LOOP
+    // ---------------------------------------------------------
     let lastTs = performance.now();
     function loop(ts) {
       let rawDt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
 
-      embers.forEach((e) => {
-        e.x += e.vx * rawDt;
-        e.y += e.vy * rawDt;
-        if (e.y < 0) { e.y = GROUND_Y; e.x = Math.random() * W; }
+      // Animate city skyline beacons & freeway traffic
+      beacons.forEach((b, i) => { b.visible = Math.sin(ts * 0.004 + i) > 0; });
+      trafficLights.forEach((s) => {
+        s.position.x += s.userData.spd * rawDt;
+        if (s.position.x > 46) s.position.x = -46;
+        if (s.position.x < -46) s.position.x = 46;
       });
 
-      if (!state.running) {
-        state.time += rawDt;
-        if (state.p1) state.p1.animPhase += rawDt * 4;
-        if (state.p2) state.p2.animPhase += rawDt * 4;
-      }
+      if (!state.running) state.time += rawDt;
 
       if (state.hitStop > 0) {
         state.hitStop = Math.max(0, state.hitStop - rawDt);
-        renderFrame(rawDt);
+        renderer.render(scene, camera);
+        drawGTAHUD();
         requestAnimationFrame(loop);
         return;
       }
 
       if (state.xrayTimer > 0) state.xrayTimer = Math.max(0, state.xrayTimer - rawDt);
       if (state.bannerTimer > 0) state.bannerTimer = Math.max(0, state.bannerTimer - rawDt);
-      if (state.toastyTimer > 0) state.toastyTimer = Math.max(0, state.toastyTimer - rawDt);
-
-      const dt = state.phase === "fatality_fx" ? rawDt * 0.42 : (state.xrayTimer > 0 ? rawDt * 0.65 : rawDt);
+      const dt = state.phase === "fatality_fx" ? rawDt * 0.44 : (state.xrayTimer > 0 ? rawDt * 0.65 : rawDt);
 
       if (state.running) {
         state.time += dt;
         if (state.phase === "fight") state.matchClock = Math.max(0, state.matchClock - dt);
-
-        if (gameMode === "ai" && (state.phase === "fight" || state.phase === "finish_him")) updateAI(dt);
+        if (gameMode === "ai" && (state.phase === "fight" || state.phase === "finish_him")) updateAI();
         updateFighter(state.p1, keys.p1, state.p2, dt, true);
         updateFighter(state.p2, keys.p2, state.p1, dt, false);
 
@@ -1986,124 +1521,114 @@
           state.finishTimer -= rawDt;
           if (state.finishTimer <= 0) {
             const victim = state.finishVictimIsP1 ? state.p1 : state.p2;
-            victim.koDown = true;
-            finishRound(!state.finishVictimIsP1, "K.O. FINISH!");
+            victim.koDown = true; finishRound(!state.finishVictimIsP1, null);
           }
         } else if (state.phase === "fatality_fx") {
           state.fatalityTimer -= rawDt;
+          if (state.fatalityKind === "localhost_monolith") {
+            monolith500.position.y = Math.max(1.6, monolith500.position.y - rawDt * 14);
+          }
           if (state.fatalityTimer <= 0 && state.finishPendingWinner) {
             const { isP1Win, badge } = state.finishPendingWinner;
             state.finishPendingWinner = null;
-            if (isP1Win) state.p1Wins = Math.max(state.p1Wins, 2);
-            else state.p2Wins = Math.max(state.p2Wins, 2);
+            if (isP1Win) state.p1Wins = 2; else state.p2Wins = 2;
             finishRound(isP1Win, badge);
           }
         }
 
-        // Bolts & collisions
+        // Bolts
         for (let i = state.bolts.length - 1; i >= 0; i--) {
           const b = state.bolts[i];
-          b.trail.push({ x: b.x, y: b.y });
-          if (b.trail.length > 7) b.trail.shift();
           b.x += b.vx * dt;
-          b.y += b.vy * dt;
-
+          b.mesh.position.x = b.x;
           const target = b.ownerIsP1 ? state.p2 : state.p1;
           const attacker = b.ownerIsP1 ? state.p1 : state.p2;
-          const topHit = target.crouching ? target.y - 165 : target.y - 240;
-
-          if (Math.abs(b.x - target.x) < 54 && b.y >= topHit && b.y <= target.y - 12) {
+          const topY = target.crouching ? target.y + 2.0 : target.y + 3.1;
+          if (Math.abs(b.x - target.x) < 1.0 && b.y >= target.y + 0.1 && b.y <= topY) {
             if (target.shdActive > 0 && b.kind !== "ulti") {
-              b.ownerIsP1 = !b.ownerIsP1;
-              b.vx = -b.vx * 1.22;
-              b.color = "#fbbf24";
-              b.label = "PARRY!";
+              b.ownerIsP1 = !b.ownerIsP1; b.vx = -b.vx * 1.22;
               target.meter = Math.min(100, target.meter + 24);
               if (target === state.p1) state.parryCountP1++;
-              state.hitStop = 0.048;
-              spawnRing(b.x, b.y, "#34d399", 84);
-              spawnSparks(b.x, b.y, "#34d399", 18, 360);
-              playSfx("parry");
-              addPopup(target.x, target.y - 235, "PARRY!", "#34d399", 28);
+              spawnSparks3D(b.x, b.y, 0x38bdf8, 16); playSfx("parry");
+              addPopup(target.x, target.y + 3.5, "PARRY!", "#38bdf8", 30);
               continue;
             }
             const realDmg = target.shdActive > 0 ? Math.ceil(b.dmg * 0.4) : b.dmg;
             target.hp = Math.max(0, target.hp - realDmg);
-            target.hurtTimer = 0.25;
-            target.hitFlash = 0.09;
-            target.x += Math.sign(b.vx) * 28;
-            attacker.combo++; attacker.comboTimer = 2.2;
+            target.hurtTimer = 0.24; target.hitFlash = 0.12;
+            target.x += Math.sign(b.vx) * 0.48;
+            attacker.combo++; attacker.comboTimer = 2.4;
             if (b.ownerIsP1 && attacker.combo > state.maxComboP1) state.maxComboP1 = attacker.combo;
             attacker.meter = Math.min(100, attacker.meter + 18);
             target.meter = Math.min(100, target.meter + 10);
-            state.shake = Math.max(state.shake, b.kind === "ulti" ? 16 : 9);
-            state.hitStop = b.kind === "ulti" ? 0.072 : 0.036;
-            if (b.kind === "ulti") {
-              state.xrayVictim = target;
-              spawnRing(b.x, b.y, "#67e8f9", 140);
-            }
-            spawnSparks(b.x, b.y, b.color, 20, 390, true);
-            playSfx("hit");
-            addPopup(target.x, target.y - 208, `-${realDmg}`, "#fde047", 30);
-            if (attacker.combo >= 4) triggerToasty("COMBO!!");
-            state.bolts.splice(i, 1);
-            continue;
+            state.shake = Math.max(state.shake, b.kind === "ulti" ? 0.55 : 0.28);
+            state.hitStop = b.kind === "ulti" ? 0.06 : 0.03;
+            spawnSparks3D(b.x, b.y, b.colorHex, 18); playSfx("hit");
+            addPopup(target.x, target.y + 3.2, `-${realDmg}`, "#fde047", 30);
+            scene.remove(b.mesh); state.bolts.splice(i, 1); continue;
           }
-          if (b.x < -70 || b.x > W + 70) state.bolts.splice(i, 1);
+          if (Math.abs(b.x) > 13.5) { scene.remove(b.mesh); state.bolts.splice(i, 1); }
         }
 
-        for (let i = state.particles.length - 1; i >= 0; i--) {
-          const pt = state.particles[i];
-          pt.vy += pt.gravity * dt;
-          pt.x += pt.vx * dt;
-          pt.y += pt.vy * dt;
-          if (pt.y > GROUND_Y) { pt.y = GROUND_Y; pt.vy *= -0.35; }
-          pt.life -= dt;
-          if (pt.life <= 0) state.particles.splice(i, 1);
+        // 3D Sparks
+        for (let i = state.sparks.length - 1; i >= 0; i--) {
+          const sp = state.sparks[i];
+          sp.userData.vy -= 19 * dt;
+          sp.position.x += sp.userData.vx * dt;
+          sp.position.y += sp.userData.vy * dt;
+          sp.position.z += sp.userData.vz * dt;
+          sp.userData.life -= dt;
+          if (sp.position.y < 0.08) { sp.position.y = 0.08; sp.userData.vy *= -0.35; }
+          if (sp.userData.life <= 0) { scene.remove(sp); state.sparks.splice(i, 1); }
         }
-        for (let i = state.rings.length - 1; i >= 0; i--) {
-          state.rings[i].life -= dt;
-          if (state.rings[i].life <= 0) state.rings.splice(i, 1);
-        }
-        for (let i = state.afterimages.length - 1; i >= 0; i--) {
-          state.afterimages[i].life -= rawDt;
-          if (state.afterimages[i].life <= 0) state.afterimages.splice(i, 1);
-        }
+
         for (let i = state.popups.length - 1; i >= 0; i--) {
-          state.popups[i].y += state.popups[i].vy * dt;
           state.popups[i].life -= dt * 1.1;
           if (state.popups[i].life <= 0) state.popups.splice(i, 1);
         }
 
         if (state.phase === "fight") {
-          const p1KO = state.p1.hp <= 0;
-          const p2KO = state.p2.hp <= 0;
+          const p1KO = state.p1.hp <= 0, p2KO = state.p2.hp <= 0;
           if (p1KO || p2KO) {
-            const p1IsFinalRoundWin = p2KO && state.p1Wins >= 1;
-            const p2IsFinalRoundWin = p1KO && state.p2Wins >= 1;
-            if (p1IsFinalRoundWin || p2IsFinalRoundWin) {
+            if ((p2KO && state.p1Wins >= 1) || (p1KO && state.p2Wins >= 1)) {
               if (p1KO) state.p1.hp = 1; else state.p2.hp = 1;
-              state.phase = "finish_him";
-              state.finishTimer = 4.0;
-              state.finishVictimIsP1 = p1KO;
+              state.phase = "finish_him"; state.finishTimer = 4.0; state.finishVictimIsP1 = p1KO;
               setBanner("FINISH HIM!", "#ef4444", 3.9, "TEKAN J / L UNTUK FATALITY!");
-              playSfx("finish_him");
+              playSfx("wasted");
             } else {
               if (p1KO) state.p1.koDown = true; else state.p2.koDown = true;
               finishRound(p2KO, null);
             }
           } else if (state.matchClock <= 0) {
-            finishRound(state.p1.hp >= state.p2.hp, "TIME OVER!");
+            finishRound(state.p1.hp >= state.p2.hp, "TIME OVER");
           }
         }
       }
 
-      renderFrame(dt);
+      if (state.p1 && state.p2) {
+        poseMesh(activeMesh1, state.p1, state.time);
+        poseMesh(activeMesh2, state.p2, state.time);
+        const midX = (state.p1.x + state.p2.x) * 0.5;
+        const dist = Math.abs(state.p1.x - state.p2.x);
+        const targetZ = state.phase === "fatality_fx" ? 10.5 : (12.8 + Math.min(4.8, dist * 0.36));
+        const targetX = state.phase === "fatality_fx" ? state.fatalityTargetX : midX * 0.58;
+        camera.position.x += (targetX - camera.position.x) * Math.min(1, rawDt * 4.5);
+        camera.position.z += (targetZ - camera.position.z) * Math.min(1, rawDt * 4.5);
+        const sx = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+        const sy = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+        state.shake = Math.max(0, state.shake - rawDt * 2.2);
+        camera.lookAt(midX * 0.45 + sx, 1.85 + sy, 0);
+      }
+
+      renderer.render(scene, camera);
+      drawGTAHUD();
       requestAnimationFrame(loop);
     }
 
-    state.p1 = makeFighter("wahyu", 280, 1);
-    state.p2 = makeFighter("localhost", W - 280, -1);
+    // Boot live 3D Los Santos idle scene immediately!
+    buildCityForStage("sunset");
+    state.p1 = makeFighter("wahyu", -4.2, 1);
+    state.p2 = makeFighter("localhost", 4.2, -1);
     requestAnimationFrame(loop);
 
     const keyMap = (code, down) => {
@@ -2115,7 +1640,6 @@
       if (code === "KeyJ") keys.p1.atk = down;
       if (code === "KeyK") keys.p1.shd = down;
       if (code === "KeyL") keys.p1.ult = down;
-
       if (gameMode === "2p") {
         if (code === "ArrowLeft") keys.p2.left = down;
         if (code === "ArrowRight") keys.p2.right = down;
@@ -2135,10 +1659,7 @@
 
     document.querySelectorAll(".arc-btn[data-key]").forEach((btn) => {
       const k = btn.getAttribute("data-key");
-      const setK = (v) => {
-        keys.p1[k] = v;
-        btn.classList.toggle("pressed", v);
-      };
+      const setK = (v) => { keys.p1[k] = v; btn.classList.toggle("pressed", v); };
       btn.addEventListener("pointerdown", (e) => { e.preventDefault(); setK(true); });
       btn.addEventListener("pointerup", () => setK(false));
       btn.addEventListener("pointerleave", () => setK(false));
@@ -2151,34 +1672,25 @@
     mode2pBtn.onclick = () => { gameMode = "2p"; mode2pBtn.classList.add("active"); modeAiBtn.classList.remove("active"); };
 
     const sfxBtn = document.getElementById("sfxToggleBtn");
-    sfxBtn.onclick = () => {
-      sfxEnabled = !sfxEnabled;
-      sfxBtn.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
-      sfxBtn.classList.toggle("active", sfxEnabled);
-    };
+    sfxBtn.onclick = () => { sfxEnabled = !sfxEnabled; sfxBtn.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF"; sfxBtn.classList.toggle("active", sfxEnabled); };
 
     const bgmBtn = document.getElementById("bgmToggleBtn");
-    bgmBtn.onclick = () => {
-      bgmEnabled = !bgmEnabled;
-      bgmBtn.textContent = bgmEnabled ? "BGM: ON" : "BGM: OFF";
-      bgmBtn.classList.toggle("active", bgmEnabled);
-    };
+    bgmBtn.onclick = () => { bgmEnabled = !bgmEnabled; bgmBtn.textContent = bgmEnabled ? "BGM: ON" : "BGM: OFF"; bgmBtn.classList.toggle("active", bgmEnabled); };
 
     document.querySelectorAll(".pick-card").forEach((c) => {
       c.onclick = () => {
         document.querySelectorAll(".pick-card").forEach((x) => x.classList.remove("selected"));
         c.classList.add("selected");
         p1Choice = c.getAttribute("data-fighter");
-        state.p1 = makeFighter(p1Choice, 280, 1);
-        state.p2 = makeFighter(p1Choice === "wahyu" ? "localhost" : "wahyu", W - 280, -1);
+        rebuildFighterMeshes();
       };
     });
-
     document.querySelectorAll(".stage-chip").forEach((chip) => {
       chip.onclick = () => {
         document.querySelectorAll(".stage-chip").forEach((x) => x.classList.remove("selected"));
         chip.classList.add("selected");
         selectedStage = chip.getAttribute("data-stage");
+        buildCityForStage(selectedStage);
       };
     });
 
