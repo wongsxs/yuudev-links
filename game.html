@@ -828,134 +828,318 @@
     }
 
     // ---------------------------------------------------------
-    // 3D ARTICULATED PBR FIGHTERS
+    // 3D FULL-RIG SCULPTED PBR FIGHTERS (FK HIERARCHY)
     // ---------------------------------------------------------
+    function makeArmorTexture(baseHex, accentHex, weave = false) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const g = c.getContext("2d");
+      g.fillStyle = baseHex;
+      g.fillRect(0, 0, 256, 256);
+      // Brushed metal streaks or kevlar micro-weave
+      for (let i = 0; i < 4200; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        const w = weave ? 4 : (8 + Math.random() * 26);
+        const h = weave ? 4 : 1.5;
+        g.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.08)";
+        g.fillRect(x, y, w, h);
+      }
+      // Subtle tactical panel seams
+      g.strokeStyle = accentHex;
+      g.globalAlpha = 0.25;
+      g.lineWidth = 3;
+      g.strokeRect(18, 18, 220, 220);
+      g.beginPath(); g.moveTo(128, 18); g.lineTo(128, 238); g.stroke();
+      g.globalAlpha = 1;
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
     function createFighterMesh(id) {
       const root = new THREE.Group();
-      const body = new THREE.Group();
-      root.add(body);
+      const hips = new THREE.Group();
+      hips.position.set(0, 1.24, 0);
+      root.add(hips);
 
       const isWahyu = id === "wahyu";
+      const armorTex = makeArmorTexture(isWahyu ? "#263344" : "#2f1b42", isWahyu ? "#34d399" : "#a855f7", false);
+      const clothTex = makeArmorTexture(isWahyu ? "#0f172a" : "#160a22", isWahyu ? "#059669" : "#7e22ce", true);
+
       const armorMat = new THREE.MeshStandardMaterial({
-        color: isWahyu ? 0x263344 : 0x2a183b,
-        metalness: 0.72,
-        roughness: 0.28,
+        map: armorTex,
+        metalness: 0.78,
+        roughness: 0.26,
       });
       const darkMat = new THREE.MeshStandardMaterial({
-        color: isWahyu ? 0x0f172a : 0x12091c,
-        metalness: 0.4,
-        roughness: 0.55,
+        map: clothTex,
+        metalness: 0.35,
+        roughness: 0.58,
       });
       const silverMat = new THREE.MeshStandardMaterial({
-        color: 0xdbeafe,
-        metalness: 0.88,
-        roughness: 0.18,
+        color: 0xe2e8f0,
+        metalness: 0.92,
+        roughness: 0.16,
       });
+      const accentHex = isWahyu ? 0x10b981 : 0xef4444;
+      const accentMat = new THREE.MeshBasicMaterial({ color: accentHex });
       const glowColor = isWahyu ? 0x10b981 : 0xef4444;
+
+      // Pelvis & Utility Belt
+      const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.32, 0.34, 12), darkMat);
+      pelvis.scale.set(1.22, 1, 0.82);
+      pelvis.castShadow = true;
+      hips.add(pelvis);
+
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.14, 12), silverMat);
+      belt.position.set(0, 0.12, 0);
+      belt.scale.set(1.16, 1, 0.82);
+      hips.add(belt);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.1), accentMat);
+      buckle.position.set(0, 0.12, 0.34);
+      hips.add(buckle);
+
+      // Full Hierarchical Legs: Hip -> Thigh -> Knee -> Shin -> Boot
+      function buildLeg(side) {
+        const hip = new THREE.Group();
+        hip.position.set(side * 0.26, -0.06, 0);
+        hips.add(hip);
+
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.62, 12), darkMat);
+        thigh.position.set(0, -0.31, 0);
+        thigh.castShadow = true;
+        hip.add(thigh);
+
+        // Tactical thigh strap
+        const strap = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.025, 6, 12), armorMat);
+        strap.position.set(0, -0.26, 0);
+        strap.rotation.x = Math.PI / 2;
+        hip.add(strap);
+
+        const knee = new THREE.Group();
+        knee.position.set(0, -0.6, 0);
+        hip.add(knee);
+
+        const kneePad = new THREE.Mesh(new THREE.SphereGeometry(0.155, 10, 8), armorMat);
+        kneePad.position.set(0, 0, 0.08);
+        kneePad.scale.set(0.95, 1.05, 0.85);
+        knee.add(kneePad);
+
+        const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.115, 0.56, 12), armorMat);
+        shin.position.set(0, -0.28, 0);
+        shin.castShadow = true;
+        knee.add(shin);
+
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.48), new THREE.MeshStandardMaterial({ color: 0x090d14, metalness: 0.6, roughness: 0.38 }));
+        boot.position.set(0, -0.5, 0.12);
+        boot.castShadow = true;
+        knee.add(boot);
+
+        const soleGlow = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.04, 0.49), accentMat);
+        soleGlow.position.set(0, -0.59, 0.12);
+        knee.add(soleGlow);
+
+        return { hip, knee };
+      }
+      const legL = buildLeg(-1);
+      const legR = buildLeg(1);
+
+      // Spine & Sculpted V-Taper Chest
+      const spine = new THREE.Group();
+      spine.position.set(0, 0.2, 0);
+      hips.add(spine);
+
+      const abs = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.32, 0.46, 12), darkMat);
+      abs.position.set(0, 0.24, 0);
+      abs.scale.set(1.18, 1, 0.78);
+      abs.castShadow = true;
+      spine.add(abs);
+
+      const chest = new THREE.Group();
+      chest.position.set(0, 0.46, 0);
+      spine.add(chest);
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.38, 0.74, 14), armorMat);
+      torso.position.set(0, 0.36, 0);
+      torso.scale.set(1.16, 1, 0.74);
+      torso.castShadow = true;
+      chest.add(torso);
+
+      // Sculpted Pectoral Armor Plates
+      [-0.22, 0.22].forEach((px) => {
+        const pec = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 0.16), armorMat);
+        pec.position.set(px, 0.44, 0.31);
+        pec.rotation.y = px < 0 ? 0.18 : -0.18;
+        pec.castShadow = true;
+        chest.add(pec);
+      });
+
+      // High Collar
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.2, 12, 1, true), darkMat);
+      collar.position.set(0, 0.74, -0.02);
+      chest.add(collar);
+
+      // Glowing Chest Core Emblem (</> or 500)
       const coreBadge = new THREE.Mesh(
-        new THREE.BoxGeometry(0.46, 0.46, 0.14),
+        new THREE.CylinderGeometry(0.24, 0.24, 0.12, 6),
         new THREE.MeshBasicMaterial({ map: makeCoreBadgeTexture(isWahyu ? "</>" : "500", isWahyu ? "#022c22" : "#450a0a", isWahyu ? "#34d399" : "#f87171") })
       );
+      coreBadge.position.set(0, 0.42, 0.41);
+      coreBadge.rotation.x = Math.PI / 2;
+      chest.add(coreBadge);
 
-      // Legs
-      const legGeo = new THREE.BoxGeometry(0.32, 1.15, 0.36);
-      const legL = new THREE.Mesh(legGeo, darkMat); legL.position.set(-0.24, 0.62, 0); legL.castShadow = true;
-      const legR = new THREE.Mesh(legGeo, darkMat); legR.position.set(0.24, 0.62, 0); legR.castShadow = true;
-      const bootGeo = new THREE.BoxGeometry(0.38, 0.24, 0.56);
-      const bootL = new THREE.Mesh(bootGeo, new THREE.MeshStandardMaterial({ color: 0x090b10, metalness: 0.5, roughness: 0.4 }));
-      bootL.position.set(0, -0.5, 0.1);
-      const bootR = bootL.clone();
-      legL.add(bootL); legR.add(bootR);
-      body.add(legL, legR);
+      // Layered 3-Panel Articulated Cape
+      const capePivot = new THREE.Group();
+      capePivot.position.set(0, 0.68, -0.34);
+      chest.add(capePivot);
+      const capeMat = new THREE.MeshStandardMaterial({ color: isWahyu ? 0x065f46 : 0x4c1d95, roughness: 0.72, metalness: 0.12 });
+      const capeCenter = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.88, 0.06), capeMat);
+      capeCenter.position.set(0, -0.94, 0); capeCenter.castShadow = true;
+      const capeL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.72, 0.05), capeMat);
+      capeL.position.set(-0.46, -0.84, 0.04); capeL.rotation.z = -0.14;
+      const capeR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.72, 0.05), capeMat);
+      capeR.position.set(0.46, -0.84, 0.04); capeR.rotation.z = 0.14;
+      capePivot.add(capeCenter, capeL, capeR);
 
-      // Torso Armor
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.28, 0.54), armorMat);
-      torso.position.set(0, 1.78, 0); torso.castShadow = true;
-      body.add(torso);
-      coreBadge.position.set(0, 1.88, 0.28);
-      body.add(coreBadge);
+      // Full Hierarchical Arms: Shoulder -> UpperArm -> Elbow -> Forearm -> Gauntlet Fist
+      function buildArm(side) {
+        const shoulder = new THREE.Group();
+        shoulder.position.set(side * 0.7, 0.6, 0);
+        chest.add(shoulder);
 
-      // Pauldrons
-      const shGeo = new THREE.SphereGeometry(0.34, 14, 10);
-      const shL = new THREE.Mesh(shGeo, armorMat); shL.position.set(-0.62, 2.28, 0); shL.scale.set(1, 0.72, 1); shL.castShadow = true;
-      const shR = shL.clone(); shR.position.x = 0.62;
-      body.add(shL, shR);
+        const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 10), armorMat);
+        pauldron.scale.set(1.18, 0.72, 1.05);
+        pauldron.castShadow = true;
+        shoulder.add(pauldron);
 
-      // Billowing Cape
-      const cape = new THREE.Mesh(
-        new THREE.BoxGeometry(1.18, 1.85, 0.08),
-        new THREE.MeshStandardMaterial({ color: isWahyu ? 0x065f46 : 0x4c1d95, roughness: 0.7, metalness: 0.1 })
-      );
-      cape.position.set(0, 1.46, -0.34);
-      cape.rotation.x = 0.14;
-      cape.castShadow = true;
-      body.add(cape);
+        const isBionic = isWahyu && side === 1;
+        const limbMat = isBionic ? silverMat : armorMat;
 
-      // Arms
-      const armGeo = new THREE.BoxGeometry(0.28, 0.96, 0.28);
-      const armL = new THREE.Mesh(armGeo, darkMat); armL.position.set(-0.68, 1.75, 0.08); armL.castShadow = true;
-      const armR = new THREE.Mesh(armGeo, isWahyu ? silverMat : armorMat); armR.position.set(0.68, 1.75, 0.12); armR.castShadow = true;
-      const fistR = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), isWahyu ? new THREE.MeshBasicMaterial({ color: 0x6ee7b7 }) : new THREE.MeshBasicMaterial({ color: 0xf87171 }));
-      fistR.position.set(0, -0.52, 0.06);
-      armR.add(fistR);
-      body.add(armL, armR);
+        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.48, 12), isBionic ? silverMat : darkMat);
+        upperArm.position.set(0, -0.26, 0);
+        upperArm.castShadow = true;
+        shoulder.add(upperArm);
 
-      // Head + Mask/Crown
+        const elbow = new THREE.Group();
+        elbow.position.set(0, -0.5, 0);
+        shoulder.add(elbow);
+
+        const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), silverMat);
+        elbow.add(elbowJoint);
+
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.105, 0.48, 12), limbMat);
+        forearm.position.set(0, -0.24, 0);
+        forearm.castShadow = true;
+        elbow.add(forearm);
+
+        const energyStrip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.36, 0.05), accentMat);
+        energyStrip.position.set(side * 0.1, -0.24, 0.08);
+        elbow.add(energyStrip);
+
+        const fist = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), isBionic ? accentMat : limbMat);
+        fist.position.set(0, -0.52, 0.02);
+        fist.castShadow = true;
+        elbow.add(fist);
+
+        return { shoulder, elbow };
+      }
+      const armL = buildArm(-1);
+      const armR = buildArm(1);
+
+      // Sculpted Head & Neck
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.22, 10), darkMat);
+      neck.position.set(0, 0.78, 0);
+      chest.add(neck);
+
       const headGroup = new THREE.Group();
-      headGroup.position.set(0, 2.74, 0);
-      body.add(headGroup);
+      headGroup.position.set(0, 1.06, 0.02);
+      chest.add(headGroup);
 
-      const skull = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.68, 0.64), isWahyu ? silverMat : darkMat);
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 16), isWahyu ? silverMat : darkMat);
+      skull.scale.set(0.94, 1.08, 0.96);
       skull.castShadow = true;
       headGroup.add(skull);
 
+      // Jaw Guard / Grille
+      const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 0.28), isWahyu ? darkMat : silverMat);
+      jaw.position.set(0, -0.17, 0.16);
+      headGroup.add(jaw);
+
       if (isWahyu) {
-        const hood = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 12), darkMat);
-        hood.position.set(0, 0.1, -0.06);
+        const hood = new THREE.Mesh(new THREE.SphereGeometry(0.4, 18, 14), darkMat);
+        hood.position.set(0, 0.06, -0.08);
+        hood.scale.set(1.04, 1.08, 1.05);
+        hood.castShadow = true;
         headGroup.add(hood);
-        const eyeGeo = new THREE.BoxGeometry(0.18, 0.08, 0.1);
+
+        const visorPlate = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.22, 0.2), silverMat);
+        visorPlate.position.set(0, 0.04, 0.22);
+        headGroup.add(visorPlate);
+
+        const eyeGeo = new THREE.BoxGeometry(0.16, 0.065, 0.08);
         const eyeMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
-        const eL = new THREE.Mesh(eyeGeo, eyeMat); eL.position.set(-0.14, 0.06, 0.31);
-        const eR = new THREE.Mesh(eyeGeo, eyeMat); eR.position.set(0.14, 0.06, 0.31);
+        const eL = new THREE.Mesh(eyeGeo, eyeMat); eL.position.set(-0.12, 0.05, 0.31); eL.rotation.z = -0.15;
+        const eR = new THREE.Mesh(eyeGeo, eyeMat); eR.position.set(0.12, 0.05, 0.31); eR.rotation.z = 0.15;
         headGroup.add(eL, eR);
+        // Rotating Monocle Target Ring
+        const monocle = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.015, 6, 16), new THREE.MeshBasicMaterial({ color: 0xa7f3d0 }));
+        monocle.position.set(0.12, 0.05, 0.34);
+        headGroup.add(monocle);
       } else {
-        // Iron Crown + Asymmetric Glowing Eyes + 4 Mechanical Tentacles
-        const crown = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.42, 5), silverMat);
-        crown.position.set(0, 0.54, 0);
-        headGroup.add(crown);
-        const eL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), new THREE.MeshBasicMaterial({ color: 0xc084fc }));
-        eL.position.set(-0.16, 0.08, 0.32);
-        const eR = new THREE.Mesh(new THREE.SphereGeometry(0.145, 10, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-        eR.position.set(0.17, 0.1, 0.32);
+        // Spiked Iron Crown + Asymmetric Glowing Eyes + 4 Curved TubeGeometry Tentacles
+        const crownBand = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.3, 0.16, 12), silverMat);
+        crownBand.position.set(0, 0.22, 0);
+        headGroup.add(crownBand);
+        for (let i = 0; i < 5; i++) {
+          const ang = (i / 5) * Math.PI * 2;
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.36, 6), silverMat);
+          spike.position.set(Math.cos(ang) * 0.26, 0.44, Math.sin(ang) * 0.26);
+          headGroup.add(spike);
+        }
+        const eL = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), new THREE.MeshBasicMaterial({ color: 0xc084fc }));
+        eL.position.set(-0.13, 0.05, 0.29);
+        const eR = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        eR.position.set(0.14, 0.07, 0.29);
         headGroup.add(eL, eR);
 
         const tentacles = [];
-        [[-0.55, 2.35, 0xa855f7], [-0.5, 1.55, 0xef4444], [0.55, 2.35, 0xf59e0b], [0.5, 1.55, 0x7e22ce]].forEach(([tx, ty, col]) => {
-          const t = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.7, 8), new THREE.MeshStandardMaterial({ color: col, metalness: 0.65, roughness: 0.3 }));
-          t.position.set(tx * 1.4, ty, -0.45);
-          t.rotation.z = tx < 0 ? 0.8 : -0.8;
-          t.rotation.x = -0.3;
-          body.add(t);
-          tentacles.push(t);
+        [
+          { pts: [[0, 0.5, -0.2], [-0.7, 0.9, -0.35], [-1.35, 1.35, -0.2]], col: 0xa855f7 },
+          { pts: [[0, 0.3, -0.2], [-0.65, 0.1, -0.35], [-1.3, -0.25, -0.2]], col: 0xef4444 },
+          { pts: [[0, 0.5, -0.2], [0.7, 0.9, -0.35], [1.35, 1.35, -0.2]], col: 0xf59e0b },
+          { pts: [[0, 0.3, -0.2], [0.65, 0.1, -0.35], [1.3, -0.25, -0.2]], col: 0x7e22ce },
+        ].forEach(({ pts, col }) => {
+          const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+          const tube = new THREE.Mesh(
+            new THREE.TubeGeometry(curve, 14, 0.055, 8, false),
+            new THREE.MeshStandardMaterial({ color: col, metalness: 0.72, roughness: 0.28 })
+          );
+          const tip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.16), silverMat);
+          const last = pts[pts.length - 1];
+          tip.position.set(last[0], last[1], last[2]);
+          const tGroup = new THREE.Group();
+          tGroup.add(tube, tip);
+          chest.add(tGroup);
+          tentacles.push(tGroup);
         });
         root.userData.tentacles = tentacles;
       }
 
       // 3D Energy Shield Dome (toggled when blocking)
       const shieldMesh = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(1.9, 1),
-        new THREE.MeshBasicMaterial({ color: isWahyu ? 0x34d399 : 0xc084fc, transparent: true, opacity: 0.28, wireframe: true })
+        new THREE.IcosahedronGeometry(2.05, 1),
+        new THREE.MeshBasicMaterial({ color: isWahyu ? 0x34d399 : 0xc084fc, transparent: true, opacity: 0.26, wireframe: true })
       );
       shieldMesh.position.set(0, 1.65, 0);
       shieldMesh.visible = false;
       root.add(shieldMesh);
 
-      // Subtle Ground Point Glow
-      const auraLight = new THREE.PointLight(glowColor, 1.1, 5.5);
-      auraLight.position.set(0, 1.8, 1.0);
+      const auraLight = new THREE.PointLight(glowColor, 1.15, 6);
+      auraLight.position.set(0, 1.8, 1.1);
       root.add(auraLight);
 
-      root.userData = { ...root.userData, body, legL, legR, armL, armR, cape, shieldMesh, headGroup, armorMat, auraLight };
+      root.userData = { ...root.userData, hips, spine, chest, headGroup, legL, legR, armL, armR, capePivot, shieldMesh, armorMat, auraLight };
       scene.add(root);
       return root;
     }
@@ -1302,33 +1486,92 @@
     function poseMesh(mesh, f, t) {
       const u = mesh.userData;
       mesh.position.set(f.x, f.y, 0);
-      mesh.rotation.y = f.facing > 0 ? Math.PI * 0.42 : -Math.PI * 0.42;
+      mesh.rotation.y = f.facing > 0 ? Math.PI * 0.32 : -Math.PI * 0.32;
       u.shieldMesh.visible = f.shdActive > 0;
       u.shieldMesh.rotation.y += 0.05;
 
-      const walk = Math.abs(f.vx) > 0.35 && f.y <= 0.02 ? Math.sin(t * 14) * 0.55 : 0;
-      u.legL.rotation.x = walk;
-      u.legR.rotation.x = -walk;
-      u.cape.rotation.x = 0.16 + Math.min(0.5, Math.abs(f.vx) * 0.05) + Math.sin(t * 5) * 0.06;
+      const moving = Math.abs(f.vx) > 0.35 && f.y <= 0.02;
+      const inAir = f.y > 0.08;
+      const walk = moving ? Math.sin(t * 14) : 0;
 
+      // Full-body breathing & stance height
       if (f.koDown) {
-        u.body.rotation.x = -Math.PI * 0.48;
-        u.body.position.y = 0.45;
+        u.hips.rotation.x = -Math.PI * 0.48;
+        u.hips.position.y = 0.42;
+        u.spine.rotation.x = 0.1;
+        u.spine.rotation.y = 0;
+        u.legL.hip.rotation.x = 0.25; u.legL.knee.rotation.x = 0.35;
+        u.legR.hip.rotation.x = -0.15; u.legR.knee.rotation.x = 0.2;
+        u.armL.shoulder.rotation.x = -0.8; u.armL.elbow.rotation.x = -0.4;
+        u.armR.shoulder.rotation.x = -1.2; u.armR.elbow.rotation.x = -0.3;
       } else if (f.hurtTimer > 0) {
-        u.body.rotation.x = -0.22;
-        u.body.position.y = 0;
+        u.hips.rotation.x = -0.18;
+        u.hips.position.y = 1.18;
+        u.spine.rotation.x = -0.25;
+        u.spine.rotation.y = -0.2;
+        u.headGroup.rotation.x = -0.35;
+        u.armL.shoulder.rotation.x = -0.6; u.armL.elbow.rotation.x = -0.5;
+        u.armR.shoulder.rotation.x = -0.4; u.armR.elbow.rotation.x = -0.6;
+        u.legL.hip.rotation.x = 0.18; u.legL.knee.rotation.x = 0.25;
+        u.legR.hip.rotation.x = -0.1; u.legR.knee.rotation.x = 0.2;
+      } else if (f.crouching) {
+        u.hips.rotation.x = 0.12;
+        u.hips.position.y = 0.86;
+        u.spine.rotation.x = 0.24;
+        u.spine.rotation.y = 0.12;
+        u.headGroup.rotation.x = -0.22;
+        u.legL.hip.rotation.x = -0.85; u.legL.knee.rotation.x = 1.35;
+        u.legR.hip.rotation.x = -0.65; u.legR.knee.rotation.x = 1.15;
+        u.armL.shoulder.rotation.x = -0.9; u.armL.elbow.rotation.x = -1.25;
+        u.armR.shoulder.rotation.x = -0.7; u.armR.elbow.rotation.x = -1.3;
+      } else if (inAir) {
+        u.hips.rotation.x = 0.08;
+        u.hips.position.y = 1.28;
+        u.spine.rotation.x = 0.14;
+        u.spine.rotation.y = 0;
+        u.headGroup.rotation.x = -0.05;
+        u.legL.hip.rotation.x = -0.75; u.legL.knee.rotation.x = 1.2;
+        u.legR.hip.rotation.x = -0.25; u.legR.knee.rotation.x = 0.6;
+        u.armL.shoulder.rotation.x = -1.0; u.armL.elbow.rotation.x = -1.1;
+        u.armR.shoulder.rotation.x = -0.6; u.armR.elbow.rotation.x = -0.9;
       } else {
-        u.body.rotation.x = f.crouching ? 0.22 : 0;
-        u.body.position.y = f.crouching ? -0.45 : Math.sin(t * 4) * 0.06;
+        // Martial arts fighting guard stance + full stride legs
+        u.hips.rotation.x = moving ? 0.1 : 0;
+        u.hips.position.y = 1.2 + Math.sin(t * 4.5) * 0.045;
+        u.spine.rotation.x = f.dashTimer > 0 ? 0.34 : 0.08;
+        u.spine.rotation.y = Math.sin(t * 2.5) * 0.06;
+        u.headGroup.rotation.x = 0;
+
+        u.legL.hip.rotation.x = moving ? walk * 0.62 : -0.18;
+        u.legL.knee.rotation.x = moving ? Math.max(0, -walk * 0.72) + 0.18 : 0.28;
+        u.legR.hip.rotation.x = moving ? -walk * 0.62 : 0.16;
+        u.legR.knee.rotation.x = moving ? Math.max(0, walk * 0.72) + 0.18 : 0.22;
+
+        // Guard arms (left & right elbows bent naturally near chin!)
+        u.armL.shoulder.rotation.x = f.shdActive > 0 ? -1.45 : (-0.75 + (moving ? -walk * 0.35 : Math.sin(t * 4.5) * 0.08));
+        u.armL.elbow.rotation.x = f.shdActive > 0 ? -1.35 : -1.25;
+        u.armR.shoulder.rotation.x = f.shdActive > 0 ? -1.35 : (-0.65 + (moving ? walk * 0.35 : -Math.sin(t * 4.5) * 0.08));
+        u.armR.elbow.rotation.x = f.shdActive > 0 ? -1.35 : -1.15;
       }
 
-      if (f.uppercutPose > 0) u.armR.rotation.x = -2.6;
-      else if (f.atkPose > 0) u.armR.rotation.x = -1.55;
-      else u.armR.rotation.x = -0.35 + Math.sin(t * 4) * 0.08;
+      // Expressive Attack Snaps
+      if (f.uppercutPose > 0) {
+        u.spine.rotation.y = 0.42;
+        u.spine.rotation.x = -0.18;
+        u.armR.shoulder.rotation.x = -2.65;
+        u.armR.elbow.rotation.x = -0.25;
+      } else if (f.atkPose > 0) {
+        u.spine.rotation.y = 0.32;
+        u.armR.shoulder.rotation.x = -1.58;
+        u.armR.elbow.rotation.x = -0.08;
+      }
+
+      u.capePivot.rotation.x = 0.14 + Math.min(0.6, Math.abs(f.vx) * 0.055) + Math.sin(t * 5.2) * 0.08;
 
       if (u.tentacles) {
         u.tentacles.forEach((tn, idx) => {
-          tn.rotation.z = (idx < 2 ? 0.78 : -0.78) + Math.sin(t * 4.5 + idx) * 0.16;
+          tn.rotation.x = Math.sin(t * 3.8 + idx) * 0.16;
+          tn.rotation.z = Math.cos(t * 3.2 + idx) * 0.12;
         });
       }
 
