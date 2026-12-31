@@ -1297,6 +1297,8 @@
       const root = new THREE.Group();
       const model = gltf.scene;
       model.scale.set(1.88, 1.88, 1.88);
+      const reskinTex = makeArmorTexture(isWahyu ? "#142228" : "#221034", isWahyu ? "#10b981" : "#a855f7", false);
+      const silverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.16 });
       let mainMat = null;
       model.traverse((obj) => {
         if (obj.isMesh) {
@@ -1304,7 +1306,17 @@
           obj.receiveShadow = true;
           if (obj.material) {
             obj.material = obj.material.clone();
-            if (!mainMat) mainMat = obj.material;
+            // Reskin CC0 base armor into authentic MR. WAHYU 2.0 / DR. LOCALHOST colors while keeping normal maps!
+            if (obj.material.map !== undefined) obj.material.map = reskinTex;
+            if (obj.material.color) obj.material.color.setHex(isWahyu ? 0x1e353b : 0x3b1c57);
+            if (obj.material.metalness !== undefined) obj.material.metalness = isWahyu ? 0.78 : 0.82;
+            if (obj.material.roughness !== undefined) obj.material.roughness = isWahyu ? 0.28 : 0.24;
+            if (obj.material.emissive) {
+              obj.material.emissive.setHex(isWahyu ? 0x064e3b : 0x3b0764);
+              obj.material.emissiveIntensity = 0.28;
+            }
+            obj.material.needsUpdate = true;
+            if (!mainMat && obj.material.emissive) mainMat = obj.material;
           }
         }
       });
@@ -1314,6 +1326,74 @@
       const rightHand = model.getObjectByName("RightHand") || model.getObjectByName("mixamorigRightHand");
       if (rightHand) {
         rightHand.add(buildWeaponMesh(id));
+      }
+
+      // Parent authentic Chest identity parts (</> or 500 badge, cape, reactor/tentacles) onto real Chest bone!
+      const chestBone = model.getObjectByName("Chest") || model.getObjectByName("Spine");
+      if (chestBone) {
+        const coreBadge = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.13, 0.13, 0.05, 6),
+          new THREE.MeshBasicMaterial({ map: makeCoreBadgeTexture(isWahyu ? "</>" : "500", isWahyu ? "#022c22" : "#450a0a", isWahyu ? "#34d399" : "#f87171") })
+        );
+        coreBadge.position.set(0, 0.12, 0.17);
+        coreBadge.rotation.x = Math.PI / 2;
+        chestBone.add(coreBadge);
+
+        const cape = new THREE.Mesh(
+          new THREE.BoxGeometry(0.54, 0.96, 0.03),
+          new THREE.MeshStandardMaterial({ color: isWahyu ? 0x059669 : 0x581c87, roughness: 0.7, metalness: 0.12, side: THREE.DoubleSide })
+        );
+        cape.position.set(0, -0.28, -0.18);
+        cape.rotation.x = 0.18;
+        chestBone.add(cape);
+
+        if (!isWahyu) {
+          // 4 signature curved cyber-cable tentacles attached to DR. LOCALHOST's moving Chest bone!
+          [
+            { pts: [[0, 0.15, -0.1], [-0.36, 0.38, -0.18], [-0.68, 0.62, -0.1]], col: 0xa855f7 },
+            { pts: [[0, 0.05, -0.1], [-0.34, -0.05, -0.18], [-0.66, -0.22, -0.1]], col: 0xef4444 },
+            { pts: [[0, 0.15, -0.1], [0.36, 0.38, -0.18], [0.68, 0.62, -0.1]], col: 0xf59e0b },
+            { pts: [[0, 0.05, -0.1], [0.34, -0.05, -0.18], [0.66, -0.22, -0.1]], col: 0x7e22ce },
+          ].forEach(({ pts, col }) => {
+            const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+            const tube = new THREE.Mesh(
+              new THREE.TubeGeometry(curve, 12, 0.026, 8, false),
+              new THREE.MeshStandardMaterial({ color: col, metalness: 0.75, roughness: 0.25 })
+            );
+            const tip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.08), silverMat);
+            const last = pts[pts.length - 1];
+            tip.position.set(last[0], last[1], last[2]);
+            chestBone.add(tube, tip);
+          });
+        }
+      }
+
+      // Parent authentic Head identity parts (emerald visor + monocle / iron crown + asymmetric eyes) onto real Head bone!
+      const headBone = model.getObjectByName("Head");
+      if (headBone) {
+        if (isWahyu) {
+          const visorMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+          const eL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.032, 0.05), visorMat);
+          eL.position.set(-0.05, 0.06, 0.13); eL.rotation.z = -0.15;
+          const eR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.032, 0.05), visorMat);
+          eR.position.set(0.05, 0.06, 0.13); eR.rotation.z = 0.15;
+          const monocle = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.008, 6, 16), new THREE.MeshBasicMaterial({ color: 0xa7f3d0 }));
+          monocle.position.set(0.05, 0.06, 0.155);
+          headBone.add(eL, eR, monocle);
+        } else {
+          // Spiked 5-point iron crown + asymmetric violet/crimson glowing eyes
+          for (let i = 0; i < 5; i++) {
+            const ang = (i / 5) * Math.PI * 2;
+            const spike = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.17, 6), silverMat);
+            spike.position.set(Math.cos(ang) * 0.11, 0.23, Math.sin(ang) * 0.11);
+            headBone.add(spike);
+          }
+          const eL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), new THREE.MeshBasicMaterial({ color: 0xc084fc }));
+          eL.position.set(-0.055, 0.06, 0.13);
+          const eR = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+          eR.position.set(0.06, 0.065, 0.13);
+          headBone.add(eL, eR);
+        }
       }
 
       // Shield & Slash Arc overlays matching real model height
